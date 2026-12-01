@@ -62,5 +62,10 @@ final[ln]=np.array([58,70,92],np.float32)
 wl=(out.min(2)>185)&(~outside)
 final[wl]=np.array([232,230,222],np.float32)
 res=np.clip(final,0,255).astype(np.uint8)
+from PIL import ImageDraw
+SS=4;big=Image.fromarray(res).resize((W*SS,H*SS),Image.LANCZOS);dr=ImageDraw.Draw(big)
+ccx,ccy,rr=1024.5*SS,512*SS,97.7*SS
+dr.ellipse((ccx-rr,ccy-rr,ccx+rr,ccy+rr),outline=(58,70,92),width=int(3*SS))
+res=np.array(big.resize((W,H),Image.LANCZOS))
 Image.fromarray(res).save("/tmp/claude-0/s5/tlga_F_nologo.png")
 
