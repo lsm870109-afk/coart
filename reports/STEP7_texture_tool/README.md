@@ -1,4 +1,4 @@
-# STEP 7 텍스처 교체 도구 (tools/NBA06_texture_tool.html)
+# STEP 7 텍스처 교체 도구 (tools/NBA06_코트_텍스처_교체도구.html)
 
 ## 확인된 사실
 - viv(BIGF)와 단독 fsh(ShpF, refpack 압축 여부 무관)를 열 수 있음. 다른 viv도 열면 재조립 규칙(정렬/크기 엔디안)을 자동 탐지하고, 수정 없이 재조립한 결과가 원본과 다르면 저장을 막음.

@@ -4,7 +4,7 @@ orig='/mnt/user-data/attachments/11b62cf8-7221-5428-9c7a-ed0c1c68e984/cd8a48b8-a
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page()
     pg.on('pageerror',lambda e:print('ERR',e))
-    pg.goto('file:///tmp/claude-0/s8/NBA06_texture_tool.html')
+    pg.goto('file:///tmp/claude-0/s8/NBA06_코트_텍스처_교체도구.html')
     pg.set_input_files('#fileMain',orig)
     pg.wait_for_function("document.querySelectorAll('.th').length>0",timeout=120000)
     print(pg.inner_text('#fileInfo'),pg.inner_text('#layoutInfo'))

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NBA06 텍스처 교체 도구</title>
+<title>NBA06 코트 텍스처 교체 도구</title>
 <style>
 :root{--bg:#f4f4f1;--fg:#1c1c1a;--mut:#65655f;--card:#fff;--bd:#d6d6cf;--ac:#2f5d8a;--warn:#a1521a;--ok:#2b7a45;--bad:#b3261e;--chk:#e9e9e4}
 @media (prefers-color-scheme:dark){:root{--bg:#161719;--fg:#e8e8e4;--mut:#9a9a93;--card:#202225;--bd:#3a3c40;--ac:#7fb0e0;--warn:#e0a060;--ok:#6cc58a;--bad:#f08a82;--chk:#2a2c2f}}
@@ -41,7 +41,7 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chk);border-radius:8px;
 </head>
 <body>
 <main>
-<h1>NBA Live 06 텍스처 교체 도구</h1>
+<h1>NBA Live 06 코트 텍스처 교체 도구</h1>
 <p class="sub">viv 안의 fsh 텍스처(DXT1)를 내 이미지로 바꿉니다. 이미지는 원본 크기와 형식에 맞게 자동 변환되고, 원본 파일은 읽기만 합니다.</p>
 
 <div class="warn">이 도구가 만든 파일은 <b>게임에서 검증되지 않았습니다.</b> 적용 전에 원본 viv를 꼭 백업하세요. DXT1 텍스처만 교체할 수 있고, 그 외 형식은 보기만 됩니다.</div>
@@ -463,7 +463,7 @@ $('btnSave').onclick=()=>{
       let changed=[];pv.ents.forEach((e,i)=>{if(!sameBytes(e.raw,S.viv.ents[i].raw))changed.push(e.name);});
       log('항목 수 '+pv.ents.length+'개, 이름과 순서 동일. 바뀐 항목: '+(changed.join(', ')||'없음'));
       log('크기: 원본 '+S.raw.length+' → 수정본 '+outBytes.length+' 바이트');
-      outName=S.name.replace(/(\.[^.]*)?$/,'_수정$1');
+      outName=S.name.replace(/(\.[^.]*)?$/,'_코트수정$1');
       for(const [k,v] of S.queue){
         const ent=pv.ents.find(x=>x.name===v.F.entry);const b=(ent.raw.length>5&&ent.raw[1]===0xFB)?refdec(ent.raw):ent.raw;
         const pf=parseFsh(b),te=pf.list.find(x=>x.name===v.e.name);
@@ -471,7 +471,7 @@ $('btnSave').onclick=()=>{
       }
     }else{
       const F=S.files[0],nb=work.get(F);
-      outBytes=F.isRef?refcompress(nb):nb;outName=S.name.replace(/(\.[^.]*)?$/,'_수정$1');
+      outBytes=F.isRef?refcompress(nb):nb;outName=S.name.replace(/(\.[^.]*)?$/,'_코트수정$1');
       log('fsh 크기 '+S.raw.length+' → '+outBytes.length);
     }
     log('\n※ 게임에서 검증되지 않은 파일입니다. 원본을 백업한 뒤 테스트하세요.');
