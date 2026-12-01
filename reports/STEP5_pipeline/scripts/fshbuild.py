@@ -8,5 +8,7 @@ def replace_dxt1(fsh,tag,rgb):
     assert e['code']==0x60 and rgb.shape[0]==e['h'] and rgb.shape[1]==e['w'],(e['code'],rgb.shape,e['w'],e['h'])
     old=fsh[e['off']+32:e['off']+e['size']]
     new=dxt_enc.encode_with_mips(rgb,levels_of(e))
-    assert len(new)==len(old),(len(new),len(old))
-    return fsh[:e['off']+32]+new+fsh[e['off']+32+len(new):]
+    # 일부 항목은 픽셀 데이터 뒤에 추가 바이트(예: 16바이트 부가 블록)가 붙어 있다. 그 부분은 원본 그대로 유지한다.
+    assert len(old)>=len(new) and len(old)-len(new)<=64,(len(new),len(old))
+    tail=old[len(new):]
+    return fsh[:e['off']+32]+new+tail+fsh[e['off']+e['size']:]

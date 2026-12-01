@@ -1,3 +1,6 @@
+> **정정 (2026-12-01, STEP 6 작업 중 발견)**: 아래 "광고, Gatorade, 관중 위치" 절의 텍스처 이름 일부가 틀렸다. 목록 이미지에서 이름 라벨을 이미지 아래에 붙였던 탓에 한 칸씩 어긋나 읽었다. 올바른 대응은 `reports/STEP6_ads_gatorade/README.md`를 따른다. 틀린 항목: `mediajackete`(광고가 아니라 미디어 인물 옷 텍스처), `mwal`(PHILIPS ARENA가 아님, 실제는 `psgn`), `tcra`(GATORADE 배너가 아니라 앉은 관중 줄, 실제는 `wcolCart`), `scrb/scrd/scrh`(G 의자가 아니라 서 있는 사람 컷아웃, 실제 G 의자는 `tbaj`, `tbak`). `adbd`(광고판 512x256), `garc`, `odrn`, `phar`는 맞다.
+> 또 `replace_dxt1`은 일부 항목(phar, psgn)에 픽셀 데이터 뒤 16바이트 부가 데이터가 붙어 있어 이를 보존하도록 수정했다.
+
 # STEP 5 보고: 경기장 FSH 구조, DXT1 재인코딩, viv 재조립 (atla.viv 기준)
 
 2026-12-01. 모든 작업은 원본 `atla.viv`를 읽기만 하고 별도 파일로 출력했다. **게임에서의 동작은 검증하지 않았다.**
