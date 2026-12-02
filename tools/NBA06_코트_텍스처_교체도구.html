@@ -91,6 +91,11 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chk);border-radius:8px;
   <div><label>퍼짐(크기) <span id="vLr">100</span>%</label><input type="range" id="lr" min="30" max="160" value="100"></div>
   <div><label>가운데 평평한 비율 <span id="vLf">50</span>%</label><input type="range" id="lf" min="0" max="90" value="50"></div>
  </div>
+ <div class="two" style="margin-top:8px">
+  <div class="pv"><b>코트에 곱한 모습 — 원본 조명맵 (추정)</b><canvas id="cSimO"></canvas></div>
+  <div class="pv"><b>코트에 곱한 모습 — 새 조명맵 (추정)</b><canvas id="cSimN"></canvas></div>
+ </div>
+ <div class="mu" id="simNote"></div>
  <div class="mu">원본 조명맵은 가운데 약 130, 가장자리 약 32입니다. 어떤 값이 좋은지는 게임에서 확인해야 합니다.</div>
 </div>
 <div class="two" style="margin-top:12px">
@@ -471,10 +476,34 @@ function compose(){
   else for(let i=3;i<a.length;i+=4)a[i]=255;
   return id;
 }
+function simCourt(){
+  if(S.sim!==undefined&&S.simFor===S.files)return S.sim;
+  S.simFor=S.files;S.sim=null;
+  for(const F of S.files)for(const e of F.parsed.list){if(e.name==='tlga'&&e.code===0x60){S.sim={px:decodeTex(F.bytes,e),w:e.w,h:e.h,src:F.entry};return S.sim;}}
+  return null;
+}
+function drawSim(light){
+  const sc=simCourt(),note=$('simNote');
+  if(!sc||!sc.px){note.textContent='이 파일에는 코트 텍스처(tlga)가 없어 미리보기를 만들 수 없습니다. atla.viv를 열면 보입니다.';return;}
+  note.textContent='※ 가정: 조명맵이 코트 전체에 늘어나 붙고, 밝기 130이 "변화 없음"이며 곱셈으로 적용된다고 보고 계산한 대략적인 그림입니다. 실제 게임과 다를 수 있습니다.';
+  const lm=S.cur.orig,lw=S.cur.e.w,lh=S.cur.e.h;
+  const draw=(cv,map)=>{
+    const W=512,H=Math.round(512*sc.h/sc.w);cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const sx=Math.min(sc.w-1,Math.floor(x*sc.w/W)),sy=Math.min(sc.h-1,Math.floor(y*sc.h/H));
+      const lx=Math.min(lw-1,Math.floor(x*lw/W)),ly=Math.min(lh-1,Math.floor(y*lh/H));
+      const f=Math.min(2,map[(ly*lw+lx)*4]/130),i=(y*W+x)*4,t=(sy*sc.w+sx)*4;
+      for(let c=0;c<3;c++)im.data[i+c]=Math.min(255,sc.px[t+c]*f);im.data[i+3]=255;
+    }
+    g.putImageData(im,0,0);
+  };
+  draw($('cSimO'),lm);draw($('cSimN'),light);
+}
 function redraw(){
   if(!S.cur)return;
   $('vScale').textContent=$('scale').value;$('vOx').textContent=$('offx').value;$('vOy').textContent=$('offy').value;$('vSat').textContent=$('sat').value;$('vBri').textContent=$('bri').value;
   const id=compose();S.cur.result=id;
+  if($('mode').value==='light')drawSim(id.data);
   $('cDst').getContext('2d').putImageData(id,0,0);
   const sm=$('cSmall'),sw=Math.max(16,Math.round(Math.min(id.width,256)));const sh=Math.max(4,Math.round(id.height*sw/id.width));
   sm.width=sw;sm.height=sh;const t=document.createElement('canvas');t.width=id.width;t.height=id.height;t.getContext('2d').putImageData(id,0,0);
