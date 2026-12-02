@@ -428,7 +428,7 @@ $('imgFile').onchange=async ev=>{
 };
 $('btnFlat').onclick=()=>{S.flat=true;S.img=null;$('imgFile').value='';$('mode').value='replace';redraw();};
 $('btnAvg').onclick=()=>{if(S.cur){$('bg').value=S.cur.avg;redraw();}};
-const LIGHTP={orig:['rect',130,90,100,50],pin:['ell',150,60,85,0],flat:['rect',130,130,100,50]};
+const LIGHTP={orig:['rect',130,90,100,50],pin:['ell',145,105,110,0],flat:['rect',130,130,100,50]};
 function lightUI(){$('lightCtl').hidden=$('mode').value!=='light';for(const [a,b] of [['lc','vLc'],['le','vLe'],['lr','vLr'],['lf','vLf']])$(b).textContent=$(a).value;}
 function setPreset(k){const q=LIGHTP[k];$('mode').value='light';$('lshape').value=q[0];$('lc').value=q[1];$('le').value=q[2];$('lr').value=q[3];$('lf').value=q[4];lightUI();redraw();}
 $('pOrig').onclick=()=>setPreset('orig');$('pPin').onclick=()=>setPreset('pin');$('pFlat').onclick=()=>setPreset('flat');
