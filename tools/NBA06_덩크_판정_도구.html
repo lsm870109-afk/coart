@@ -73,7 +73,24 @@ code{background:var(--bg);padding:1px 4px;border-radius:3px}
 </div>
 
 <div class="card">
- <h2>3. 미리보기</h2>
+ <h2>3. 선택한 블록 그림 (실제 값만, 원본 vs 수정)</h2>
+ <div class="mu">필터에 걸린 블록 중 하나를 골라 거리 구간과 림 도달 높이를 비교합니다. 몸 동작을 그린 그림이 아니라 표의 값만 그립니다.</div>
+ <div class="row"><select id="blkSel" style="max-width:100%"></select></div>
+ <canvas id="cvBlk" width="700" height="130" style="max-width:100%"></canvas>
+</div>
+
+<div class="card">
+ <h2>4. VIV 내부 파일 교체·추출·다시 묶기</h2>
+ <div class="mu">항목을 골라 추출하거나 새 파일로 교체할 수 있습니다. 크기가 달라져도 위치와 크기를 다시 계산하고(항목을 0x800 경계에 배치, 원본과 같은 방식), 위의 dunk.act 수정과 함께 한 파일로 저장합니다. dunk.act를 파일로 교체하면 위 수정값은 적용하지 않습니다.</div>
+ <div class="row"><select id="itSel" disabled></select>
+  <label class="mu">교체할 새 파일 <input type="file" id="itRep" disabled></label>
+  <button id="itClear" disabled style="padding:6px 10px">교체 취소</button>
+  <button id="itExtract" disabled style="padding:6px 10px">선택 파일 추출</button></div>
+ <div class="tw"><table id="items"></table></div>
+</div>
+
+<div class="card">
+ <h2>5. 미리보기 및 저장</h2>
  <div id="prevInfo" class="mu">파일을 열고 항목을 체크하면 바뀔 블록이 보입니다.</div>
  <div class="tw"><table id="prev"></table></div>
  <button id="save" disabled style="margin-top:12px">수정본 저장 (aiact_modified.viv)</button>
@@ -82,7 +99,7 @@ code{background:var(--bg);padding:1px 4px;border-radius:3px}
 
 <script>
 const $=id=>document.getElementById(id);
-const S={buf:null,ents:[],dunkIdx:-1,segs:null,blocks:[],head:null};
+const S={buf:null,ents:[],dunkIdx:-1,segs:null,blocks:[],head:null,items:[]};
 /* ---- 보관 형식: C0 FB 01 23 | u16 개수 | (u16 시작위치/256, u32 크기, 이름\0)... ---- */
 function parseArc(buf){
   const u=new Uint8Array(buf),dv=new DataView(buf);
@@ -96,15 +113,21 @@ function parseArc(buf){
   for(const e of ents){if(e.off+e.size>u.length)throw new Error(e.name+': 범위를 벗어납니다.')}
   return ents;
 }
-function buildArc(buf,ents,dunkIdx,newBytes){
-  const e=ents[dunkIdx],u=new Uint8Array(buf);
-  if(e.off+e.size!==u.length)throw new Error('dunk.act가 파일의 마지막 항목이 아니어서 이 도구로 안전하게 바꿀 수 없습니다.');
-  for(let i=0;i<ents.length;i++){if(i!==dunkIdx&&ents[i].off>e.off)throw new Error('dunk.act 뒤에 다른 항목이 있습니다.')}
-  const out=new Uint8Array(e.off+newBytes.length);
-  out.set(u.subarray(0,e.off),0);out.set(newBytes,e.off);
-  new DataView(out.buffer).setUint32(e.fieldPos+2,newBytes.length,false);
+/* 재조립: 머리(C0 FB 01 23, 개수, 항목표) 뒤에 각 항목을 0x800 경계에 놓고 사이를 0으로 채움 (원본 배치와 동일, 마지막 항목 뒤는 채우지 않음) */
+function buildArc(items){
+  const enc=n=>{const b=new Uint8Array(n.length+1);for(let i=0;i<n.length;i++)b[i]=n.charCodeAt(i)&255;return b};
+  const names=items.map(x=>enc(x.name));
+  const head=6+items.reduce((a,x,i)=>a+6+names[i].length,0);
+  let pos=0x800;while(pos<head)pos+=0x800;
+  const offs=[];
+  items.forEach((x,i)=>{offs.push(pos);pos+=x.data.length;if(i<items.length-1)pos=(pos+0x7ff)&~0x7ff});
+  if(offs.some(o=>(o>>8)>0xffff))throw new Error('파일이 너무 커서 이 형식의 위치 값(16비트)을 넘습니다.');
+  const out=new Uint8Array(pos),dv=new DataView(out.buffer);
+  out.set([0xC0,0xFB,0x01,0x23],0);dv.setUint16(4,items.length,false);
+  let p=6;items.forEach((x,i)=>{dv.setUint16(p,offs[i]>>8,false);dv.setUint32(p+2,x.data.length,false);p+=6;out.set(names[i],p);p+=names[i].length;out.set(x.data,offs[i])});
   return out;
 }
+const same=(a,b)=>{if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true};
 /* ---- dunk.act: 줄바꿈이 섞여 있음(블록 끝만 CRLF, 안쪽은 LF). 글자 1:1(latin1)로 다뤄 바이트를 보존 ---- */
 const toStr=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return s};
 const toBytes=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
@@ -164,7 +187,7 @@ function render(){
     h+='<tr><td>'+S.blocks[bi].L[IDX.name]+'</td><td>'+S.blocks[bi].L[IDX.type]+'</td><td>'+sm.join(', ')+'</td></tr>'}
   $('prev').innerHTML=by.size?h:'';
   $('prevInfo').textContent='선택된 블록 '+sel.length+'개 중 '+by.size+'개 블록, 값 '+ch.length+'줄이 바뀝니다'+(by.size>60?' (표는 60개까지)':'')+'. 줄 수는 그대로입니다.';
-  $('save').disabled=!ch.length;
+  $('save').disabled=!(ch.length||S.items.some(x=>x.rep));
 }
 function stats(){
   const g=(t,f)=>{const a=S.blocks.filter(b=>b.L[IDX.type].startsWith(t)).map(f).filter(Number.isFinite);return a.length?{n:a.length,min:Math.min(...a),max:Math.max(...a),avg:a.reduce((x,y)=>x+y,0)/a.length}:null};
@@ -182,34 +205,88 @@ $('f1').onchange=async e=>{
     const P=parseDunk(text);
     const head=parseInt(P.segs[2],10);
     if(P.blocks.length===0)throw new Error('블록을 찾지 못했습니다.');
-    /* 원본 재조립 검사 */
-    const re=buildArc(buf,ents,di,toBytes(P.segs.map((s,i)=>{const b=P.blocks.find(x=>x.si===i);return b?b.L.join('\n'):s}).join('\r\n')));
-    let same=re.length===u.length;if(same)for(let i=0;i<u.length;i++)if(re[i]!==u[i]){same=false;break}
-    S.buf=buf;S.ents=ents;S.dunkIdx=di;S.segs=P.segs;S.blocks=P.blocks;
-    s1.className='msg '+(same?'ok':'er');
-    s1.textContent=(same?'원본과 바이트 단위로 같게 다시 조립됩니다. ':'경고: 원본을 같게 조립하지 못했습니다(저장 비활성). ')+'항목 '+ents.length+'개, 판정 블록 '+P.blocks.length+'개(헤더 표기 '+head+'개), 블록당 57줄.';
-    if(!same){S.blocks=[]}else{stats();render()}
+    const items=ents.map(e=>({name:e.name,data:u.slice(e.off,e.off+e.size),rep:null}));
+    const re=buildArc(items);const ok=same(re,u);
+    S.buf=buf;S.ents=ents;S.dunkIdx=di;S.segs=P.segs;S.blocks=P.blocks;S.items=items;
+    s1.className='msg '+(ok?'ok':'er');
+    s1.textContent=(ok?'원본과 바이트 단위로 같게 다시 조립됩니다. ':'경고: 원본을 같게 조립하지 못했습니다(저장 비활성). ')+'항목 '+ents.length+'개, 판정 블록 '+P.blocks.length+'개(헤더 표기 '+head+'개), 블록당 57줄.';
+    if(!ok){S.blocks=[];S.items=[]}else{stats();render();renderItems();fillBlockSel()}
   }catch(err){s1.className='msg er';s1.textContent='오류: '+err.message;S.blocks=[]}
 };
 for(const id of ['tDUNK','tLAY','inc','exc','cReach','vReach','cDist','vMin','vMax','cWeight','vW','cPack'])$(id).addEventListener('input',render);
+function dunkBytes(){
+  const {L2,ch}=apply();const bySi=new Map(S.blocks.map((b,i)=>[b.si,i]));
+  const text=S.segs.map((x,i)=>bySi.has(i)?L2[bySi.get(i)].join('\n'):x).join('\r\n');
+  return {bytes:toBytes(text),L2,ch};
+}
+function pending(){return S.items.some(x=>x.rep)||(apply().ch.length>0)}
 $('save').onclick=()=>{
   const sv=$('sv');try{
-    const {L2,ch}=apply();if(!ch.length)throw new Error('바뀐 값이 없습니다.');
-    const bySi=new Map(S.blocks.map((b,i)=>[b.si,i]));
-    const text=S.segs.map((s,i)=>bySi.has(i)?L2[bySi.get(i)].join('\n'):s).join('\r\n');
-    const out=buildArc(S.buf,S.ents,S.dunkIdx,toBytes(text));
+    const items=S.items.map(x=>({name:x.name,data:x.data}));
+    const di=S.dunkIdx,r=dunkBytes(),dunkRep=!!S.items[di].rep;
+    items.forEach((x,i)=>{if(S.items[i].rep)x.data=S.items[i].rep});
+    if(!dunkRep&&r.ch.length)items[di].data=r.bytes;
+    const out=buildArc(items);
     /* 재검사 */
-    const ents=parseArc(out.buffer),di=ents.findIndex(x=>x.name.toLowerCase()==='dunk.act'),d=ents[di];
-    const P=parseDunk(toStr(out.subarray(d.off,d.off+d.size)));
-    if(P.blocks.length!==S.blocks.length)throw new Error('블록 수가 달라졌습니다.');
-    if(P.segs.length!==S.segs.length)throw new Error('구간 수가 달라졌습니다.');
-    let diff=0;P.blocks.forEach((b,i)=>{if(b.L.length!==57)throw new Error('줄 수가 달라졌습니다.');b.L.forEach((x,k)=>{if(x!==L2[i][k])throw new Error('저장 내용 불일치');if(x!==S.blocks[i].L[k])diff++})});
-    if(diff!==ch.length)throw new Error('바뀐 줄 수 불일치');
+    const ents=parseArc(out.buffer);if(ents.length!==S.items.length)throw new Error('항목 수가 달라졌습니다.');
+    const u=new Uint8Array(out.buffer);
+    ents.forEach((e,i)=>{if(e.name!==S.items[i].name)throw new Error('항목 순서/이름 불일치');if(!same(u.subarray(e.off,e.off+e.size),items[i].data))throw new Error(e.name+' 내용 불일치')});
+    let diff=0;
+    if(!dunkRep){
+      const d=ents[di];const P=parseDunk(toStr(u.subarray(d.off,d.off+d.size)));
+      if(P.blocks.length!==S.blocks.length||P.segs.length!==S.segs.length)throw new Error('블록/구간 수가 달라졌습니다.');
+      P.blocks.forEach((b,i)=>{if(b.L.length!==57)throw new Error('줄 수가 달라졌습니다.');b.L.forEach((x,k)=>{if(x!==r.L2[i][k])throw new Error('저장 내용 불일치');if(x!==S.blocks[i].L[k])diff++})});
+      if(diff!==r.ch.length)throw new Error('바뀐 줄 수 불일치');
+    }
     const blob=new Blob([out],{type:'application/octet-stream'}),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='aiact_modified.viv';document.body.appendChild(a);a.click();a.remove();
     window.__saved={bytes:out};
-    sv.className='msg ok';sv.textContent='저장했습니다. 값 '+diff+'줄 변경, 줄 수·블록 수 동일, 파일 크기 '+S.buf.byteLength+' → '+out.length+'. 게임 검증 전입니다. 게임에 넣을 때 이름을 aiact.viv로 바꾸세요.';
+    const rn=S.items.filter(x=>x.rep).map(x=>x.name);
+    sv.className='msg ok';sv.textContent='저장했습니다. '+(dunkRep?'':'dunk.act 값 '+diff+'줄 변경(줄 수·블록 수 동일). ')+(rn.length?'교체한 항목: '+rn.join(', ')+'. ':'')+'파일 크기 '+S.buf.byteLength+' → '+out.length+'. 게임 검증 전입니다. 게임에 넣을 때 이름을 aiact.viv로 바꾸세요.';
   }catch(err){sv.className='msg er';sv.textContent='저장 실패: '+err.message}
 };
+/* ---- VIV 내부 항목 교체·추출 ---- */
+const kb=n=>n.toLocaleString('ko-KR')+' B';
+function renderItems(){
+  const t=$('items');t.innerHTML='<tr><th>내부 파일</th><th>원본 크기</th><th>교체 크기</th><th>상태</th></tr>';
+  S.items.forEach((x,i)=>{const tr=document.createElement('tr');
+    const st=i===S.dunkIdx&&!x.rep?'dunk.act (위 설정으로 수정)':x.rep?'교체 대기':'원본 유지';
+    [x.name,kb(x.data.length),x.rep?kb(x.rep.length):'-',st].forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k===1||k===2)td.className='n';tr.append(td)});
+    tr.style.cursor='pointer';tr.onclick=()=>{$('itSel').value=String(i)};t.append(tr)});
+  $('itSel').innerHTML=S.items.map((x,i)=>'<option value="'+i+'">'+x.name+'</option>').join('');
+  $('itSel').disabled=$('itExtract').disabled=$('itRep').disabled=$('itClear').disabled=!S.items.length;
+  $('save').disabled=!S.items.length||!pending();
+}
+$('itRep').onchange=async e=>{const f=e.target.files[0],i=Number($('itSel').value);if(!f||!S.items[i])return;
+  S.items[i].rep=new Uint8Array(await f.arrayBuffer());e.target.value='';renderItems();render()};
+$('itClear').onclick=()=>{const i=Number($('itSel').value);if(S.items[i]){S.items[i].rep=null;renderItems();render()}};
+$('itExtract').onclick=()=>{const i=Number($('itSel').value),x=S.items[i];if(!x)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x.data]));a.download=x.name;document.body.appendChild(a);a.click();a.remove()};
+/* ---- 선택한 블록 그림(실제 값만 사용) ---- */
+function fillBlockSel(){
+  const {sel}=apply();const o=$('blkSel'),prev=o.value;
+  o.innerHTML=sel.map(bi=>'<option value="'+bi+'">'+S.blocks[bi].L[IDX.name]+' ['+S.blocks[bi].L[IDX.min]+'~'+S.blocks[bi].L[IDX.max]+'ft]</option>').join('');
+  if(prev&&[...o.options].some(x=>x.value===prev))o.value=prev;drawBlk();
+}
+function drawBlk(){
+  const cv=$('cvBlk'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+  const bi=Number($('blkSel').value);if(!S.blocks[bi]){return}
+  const {L2}=apply(),o=S.blocks[bi].L,n=L2[bi];
+  const css=getComputedStyle(document.body),fg=css.color,mu=getComputedStyle(document.documentElement).getPropertyValue('--mu').trim()||'#888';
+  const X0=60,X1=W-20,cap=4,sx=v=>X0+(Math.min(v,cap)/cap)*(X1-X0);
+  g.font='12px sans-serif';g.fillStyle=fg;g.textBaseline='middle';
+  g.fillText('림 아래 바닥에서 떨어진 거리(ft). 4ft 이상은 끝까지 표시',X0,12);
+  const rows=[['원본',o,'#8a93a0',40],['수정',n,'#2f6fd0',80]];
+  g.strokeStyle=mu;g.beginPath();g.moveTo(X0,H-24);g.lineTo(X1,H-24);g.stroke();
+  for(let v=0;v<=cap;v++){g.fillStyle=mu;g.fillText(v+(v===cap?'+':''),sx(v)-4,H-10);g.beginPath();g.moveTo(sx(v),H-28);g.lineTo(sx(v),H-20);g.stroke()}
+  for(const [lab,b,col,y] of rows){
+    const a=parseFloat(b[IDX.min]),z=parseFloat(b[IDX.max]);
+    g.fillStyle=fg;g.fillText(lab,8,y+8);
+    g.fillStyle=col;g.fillRect(sx(a),y,Math.max(3,sx(z)-sx(a)),16);
+    g.fillStyle=fg;g.fillText('거리 '+b[IDX.min]+'~'+b[IDX.max]+'  /  림 도달 높이 '+b[IDX.reach],X0,y-8+(lab==='수정'?0:0));
+  }
+}
+$('blkSel').addEventListener('change',drawBlk);
+for(const id of ['tDUNK','tLAY','inc','exc','cReach','vReach','cDist','vMin','vMax','cWeight','vW','cPack'])$(id).addEventListener('input',()=>{fillBlockSel();if(S.items.length)$('save').disabled=!pending()});
 </script>
 </div></body></html>

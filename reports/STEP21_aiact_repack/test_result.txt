@@ -1,0 +1,44 @@
+PASS 무수정 재조립 일치 표시
+PASS 변경 없으면 저장 비활성
+PASS 수정 후 저장 활성
+저장했습니다. dunk.act 값 104줄 변경(줄 수·블록 수 동일). 파일 크기 260448 → 260351. 게임 검증 전입니다. 게임에 넣을 때 이름을 aiact.viv로 바꾸세요.
+PASS 항목 이름·순서 동일
+PASS tipin.act 내용 동일
+PASS ttables.act 내용 동일
+PASS crunch.act 내용 동일
+PASS block.act 내용 동일
+PASS steal.act 내용 동일
+PASS loco.act 내용 동일
+PASS panim.act 내용 동일
+PASS pcontext.act 내용 동일
+PASS preception.act 내용 동일
+PASS ranalog.act 내용 동일
+PASS assignment.act 내용 동일
+PASS zone.act 내용 동일
+PASS shottype.act 내용 동일
+PASS shotconditions.act 내용 동일
+PASS shotwindows.act 내용 동일
+PASS dunk.act 위치 유지, 마지막 항목이 파일 끝(크기 260448→260351: 숫자 자릿수 변화)
+PASS 교체만으로 저장 활성
+저장했습니다. dunk.act 값 0줄 변경(줄 수·블록 수 동일). 교체한 항목: tipin.act. 파일 크기 260448 → 260448. 게임 검증 전입니다. 게임에 넣을 때 이름을 aiact.viv로 바꾸세요.
+PASS tipin.act 교체 내용 일치
+PASS 모든 위치 0x800 배수
+PASS ttables.act 유지
+PASS crunch.act 유지
+PASS block.act 유지
+PASS steal.act 유지
+PASS loco.act 유지
+PASS panim.act 유지
+PASS pcontext.act 유지
+PASS preception.act 유지
+PASS ranalog.act 유지
+PASS assignment.act 유지
+PASS zone.act 유지
+PASS shottype.act 유지
+PASS shotconditions.act 유지
+PASS shotwindows.act 유지
+PASS dunk.act 유지
+PASS 마지막 항목이 파일 끝
+PASS dunk.act 추출이 원본과 동일
+PASS 페이지 오류 없음 []
+ALL PASS
