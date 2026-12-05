@@ -1,0 +1,33 @@
+파일 cd0d0c99-alls.viv 크기 1554154 항목 22
+배치: 정렬 재현 실패 꼬리  첫 항목 시작 534
+항목 순서가 이름순: False
+--- 항목 ---
+  tnet.fsh                              16480  원본  b'ShpF'
+  allsbbd_trans.ebo                      1506  압축  b'\x10\xfb\x00\x0e'
+  allsbbd_refl.fsh                       1420  압축  b'\x10\xfb\x00\r'
+  allsbbd_refl.ebo                      21786  압축  b'\x10\xfb\x00\xe2'
+  allsbbd.fsh                           93728  원본  b'ShpF'
+  allsbbd.ebo                           32779  압축  b'\x10\xfb\x01,'
+  alls_lightmap.fsh                      7037  압축  b'\x10\xfb\x01\x00'
+  allsdorna.fsh                         32864  원본  b'ShpF'
+  allscrt_vram.fsh                      57520  원본  b'ShpF'
+  allscrt.fsh                           72480  원본  b'ShpF'
+  allscrt.ebo                           75602  원본  b'EBO\x00'
+  dunk.fsh                             493456  원본  b'ShpF'
+  alls_lightbloom.fsh                   22891  압축  b'\x10\xfb\x00\xc0'
+  allsstd_vram.fsh                     177216  원본  b'ShpF'
+  allsstd_trans.ebo                     85573  압축  b'\x10\xfb\x03\xb9'
+  allsstd_scriptorInfo.o                  375  압축  b'\x10\xfb\x00\x04'
+  allsstd_lowref.ebo                    19627  압축  b'\x10\xfb\x00\xbd'
+  allsstd_highref.ebo                   19627  압축  b'\x10\xfb\x00\xbd'
+  allsstd_bloom.o                       28363  압축  b'\x10\xfb\x010'
+  allsstd_3dcrowd.o                     35247  압축  b'\x10\xfb\x02]'
+  allsstd.fsh                           39504  원본  b'ShpF'
+  allsstd.ebo                          218539  압축  b'\x10\xfb\x08\xe2'
+--- 경기장 이름 후보(…std.ebo): ['alls']
+=== alls: 이름이 alls로 시작하는 항목 20개; 나머지 2개: ['tnet.fsh', 'dunk.fsh']
+  allsstd.ebo: 모양 51개 재질 51개(서로 다른 46) 텍스처 60개 | 재질 중 텍스처 이름 있음 51/51 | 못 찾음 [] | 머리말크기==길이 True
+  allscrt.ebo: 모양 16개 재질 16개(서로 다른 11) 텍스처 13개 | 재질 중 텍스처 이름 있음 16/16 | 못 찾음 [] | 머리말크기==길이 True
+  allsbbd.ebo: 모양 13개 재질 13개(서로 다른 9) 텍스처 11개 | 재질 중 텍스처 이름 있음 13/13 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'allsstd_scriptorInfo.o': 375, 'allsstd_bloom.o': 28363, 'allsstd_3dcrowd.o': 35247}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh', 'dunk.fsh']

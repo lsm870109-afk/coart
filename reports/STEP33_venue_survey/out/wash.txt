@@ -1,0 +1,33 @@
+파일 299bc19e-wash.viv 크기 992158 항목 22
+배치: 정렬 128 꼬리 4c32333400000001 첫 항목 시작 640
+항목 순서가 이름순: False
+--- 항목 ---
+  washbbd_trans.ebo                      1508  압축  b'\x10\xfb\x00\x0e'
+  washbbd_refl.fsh                       1420  압축  b'\x10\xfb\x00\x0c'
+  washbbd_refl.ebo                      22764  압축  b'\x10\xfb\x00\xf2'
+  washbbd.fsh                           30114  압축  b'\x10\xfb\x01i'
+  washbbd.ebo                           32917  압축  b'\x10\xfb\x01G'
+  tnet.fsh                               6849  압축  b'\x10\xfb\x00@'
+  wash_lightmap.fsh                     10013  압축  b'\x10\xfb\x01\x00'
+  washdorna.fsh                         23944  압축  b'\x10\xfb\x00\x80'
+  washcrt_vram.fsh                      30102  압축  b'\x10\xfb\x01\x00'
+  washcrt.fsh                           11138  압축  b'\x10\xfb\x01%'
+  washcrt.ebo                           19500  압축  b'\x10\xfb\x01+'
+  wash_lightbloom.fsh                    7636  압축  b'\x10\xfb\x00@'
+  washstd_vram.fsh                      95484  압축  b'\x10\xfb\x02I'
+  washstd_trans.ebo                     67314  압축  b'\x10\xfb\x02\x8d'
+  washstd_scriptorInfo.o                  475  압축  b'\x10\xfb\x00\x05'
+  washstd_lowref.ebo                    66001  압축  b'\x10\xfb\x02s'
+  washstd_highref.ebo                   66001  압축  b'\x10\xfb\x02s'
+  washstd_bloom.o                        9539  압축  b'\x10\xfb\x00\x88'
+  washstd_3dcrowd.o                     31746  압축  b'\x10\xfb\x02p'
+  washstd.fsh                           33447  압축  b'\x10\xfb\x00\xb9'
+  washstd.ebo                          288806  압축  b'\x10\xfb\x0b\x9c'
+  crowd3d.fsh                          133278  압축  b'\x10\xfb\x04\x00'
+--- 경기장 이름 후보(…std.ebo): ['wash']
+=== wash: 이름이 wash로 시작하는 항목 20개; 나머지 2개: ['tnet.fsh', 'crowd3d.fsh']
+  washstd.ebo: 모양 74개 재질 74개(서로 다른 68) 텍스처 88개 | 재질 중 텍스처 이름 있음 74/74 | 못 찾음 [] | 머리말크기==길이 True
+  washcrt.ebo: 모양 18개 재질 18개(서로 다른 12) 텍스처 13개 | 재질 중 텍스처 이름 있음 18/18 | 못 찾음 [] | 머리말크기==길이 True
+  washbbd.ebo: 모양 12개 재질 12개(서로 다른 8) 텍스처 10개 | 재질 중 텍스처 이름 있음 12/12 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'washstd_scriptorInfo.o': 475, 'washstd_bloom.o': 9539, 'washstd_3dcrowd.o': 31746}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh', 'crowd3d.fsh']
