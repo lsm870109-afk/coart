@@ -26,7 +26,7 @@ tr.sel{background:var(--chk)}tr.chg td:first-child{border-left:3px solid var(--a
 <div class="row"><input type="file" id="fl" multiple accept=".viv"> <span class="m" id="fst"></span></div>
 <div class="m">기준 viv에 없는 파일(예: 카메라 플래시 .o)은 처음에는 "넣지 않음"이며, 골라야 들어갑니다. 여러 개를 한 번에 선택할 수 있습니다. 내용이 완전히 같은 파일은 하나로 묶어 보여 줍니다.</div></div>
 <div class="card" id="c2" style="display:none"><h2>2. 어디 것을 쓸지 고르기</h2>
-<div class="row"><label>기준 viv(처음 값) <select id="base"></select></label><span id="grp"></span></div>
+<div class="row"><label>기준 viv(처음 값) <select id="base"></select></label><span id="grp"></span> <label class="m"><input type="checkbox" id="hs" checked> 미리보기에서 하늘·바깥 껍질 모양 숨기기</label></div>
 <table id="tb"></table></div>
 <div class="card" id="c3" style="display:none"><h2>미리보기 · <span id="pvn"></span></h2><div class="pvs" id="pvs"></div></div>
 <div class="card" id="c5" style="display:none"><h2>조합 점검 · 모델 미리보기</h2>
@@ -184,21 +184,25 @@ function stripTris(s){const t=[];const idx=s.idx;for(let i=0;i+2<idx.length;i++)
 
 const EBC=new Map(),VW={yaw:-0.6,pit:0.5,zoom:1};
 function eboShapes(si,name){const k=si+'|'+name;if(EBC.has(k))return EBC.get(k);let r=null;
-  try{const raw=SRC[si].ents.get(name);if(raw){const u=fshData(raw);if(u[0]===0x45){const e=parseEbo(u);const sh=shapes(u,e);sh.forEach((x,i)=>{x.tri=stripTris(x);x.col=hue(x.mat);x.i=i});r=sh}}}catch(_){r=null}
+  try{const raw=SRC[si].ents.get(name);if(raw){const u=fshData(raw);if(u[0]===0x45){const e=parseEbo(u);const sh=shapes(u,e);sh.forEach((x,i)=>{x.tri=stripTris(x);x.col=hue(x.mat);x.i=i});markShell(sh);r=sh}}}catch(_){r=null}
   EBC.set(k,r);return r}
+function markShell(sh){const ex=sh.map(x=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}return Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])});
+  const so=[...ex].sort((a,b)=>b-a);sh.forEach((x,i)=>{x.shell=/sky|cld|cloud/i.test(x.mat)||(so.length>1&&ex[i]===so[0]&&so[0]>2.5*so[1])})}
+const HS=()=>$('hs')&&$('hs').checked;
 function hue(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h%360}
-function bbox(sh){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const x of sh){if(!x.tri.length)continue;for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}}return mn[0]>mx[0]?null:{mn,mx}}
+function bbox(sh,all){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const x of sh){if(!x.tri.length||(!all&&HS()&&x.shell))continue;for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}}return mn[0]>mx[0]?null:{mn,mx}}
 function drawShapes(cv,groups){ // groups: [{sh,...}] 여러 EBO를 같은 화면에 겹쳐 그림
   const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   const g=cv.getContext('2d');g.clearRect(0,0,w,h);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],any=false;
   for(const sh of groups){const b=bbox(sh);if(!b)continue;any=true;for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],b.mn[a]);mx[a]=Math.max(mx[a],b.mx[a])}}
   if(!any)return;const c=[0,1,2].map(a=>(mn[a]+mx[a])/2),R=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2||1;
   const sc=Math.min(w,h)/2/R*0.92*VW.zoom,cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw),cp=Math.cos(VW.pit),sp=Math.sin(VW.pit);const T=[];
-  for(const sh of groups)for(const x of sh){const P=new Float32Array(x.n*3);for(let i=0;i<x.n;i++){let X=x.pos[i*3]-c[0],Y=x.pos[i*3+1]-c[1],Z=x.pos[i*3+2]-c[2];const x1=X*cy+Z*sy,z1=-X*sy+Z*cy,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp;P[i*3]=w/2+x1*sc;P[i*3+1]=h/2-y2*sc;P[i*3+2]=z2}
+  for(const sh of groups)for(const x of sh){if(HS()&&x.shell)continue;const P=new Float32Array(x.n*3);for(let i=0;i<x.n;i++){let X=x.pos[i*3]-c[0],Y=x.pos[i*3+1]-c[1],Z=x.pos[i*3+2]-c[2];const x1=X*cy+Z*sy,z1=-X*sy+Z*cy,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp;P[i*3]=w/2+x1*sc;P[i*3+1]=h/2-y2*sc;P[i*3+2]=z2}
     for(let k=0;k<x.tri.length;k+=3){const a=x.tri[k]*3,b=x.tri[k+1]*3,d=x.tri[k+2]*3;T.push([(P[a+2]+P[b+2]+P[d+2])/3,P[a],P[a+1],P[b],P[b+1],P[d],P[d+1],x.col])}}
   T.sort((p,q)=>p[0]-q[0]);g.lineWidth=.4*dp;
   for(const t of T){g.beginPath();g.moveTo(t[1],t[2]);g.lineTo(t[3],t[4]);g.lineTo(t[5],t[6]);g.closePath();g.fillStyle=`hsl(${t[7]},60%,58%)`;g.fill();g.strokeStyle=`hsla(${t[7]},50%,30%,.3)`;g.stroke()}}
 function redrawAll(){document.querySelectorAll('canvas.mini').forEach(cv=>{const k=cv.dataset.k.split('|');const sh=eboShapes(+k[0],k[1]);if(sh)drawShapes(cv,[sh])});const mc=$('mc');if(mc.style.display!=='none')comboDraw()}
+$('hs').onchange=()=>redrawAll();
 function bindRot(cv){let d=null;cv.onpointerdown=e=>{d=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
   cv.onpointermove=e=>{if(!d)return;VW.yaw+=(e.clientX-d[0])*.008;VW.pit=Math.max(-1.55,Math.min(1.55,VW.pit+(e.clientY-d[1])*.008));d=[e.clientX,e.clientY];redrawAll()};
   cv.onpointerup=()=>{d=null;cv.style.cursor='grab'};cv.onwheel=e=>{e.preventDefault();VW.zoom=Math.max(.3,Math.min(20,VW.zoom*(e.deltaY<0?1.15:1/1.15)));redrawAll()}}
@@ -225,7 +229,7 @@ function checks(){
   // 크기 점검: 경기장 범위 / 코트 범위 비율을 원래 짝과 비교
   const si=PICK['pgymstd.ebo'],ci=PICK['pgymcrt.ebo'];
   if(si>=0&&ci>=0){const a=eboShapes(si,'pgymstd.ebo'),b=eboShapes(ci,'pgymcrt.ebo'),a0=eboShapes(si,'pgymstd.ebo'),b0=eboShapes(si,'pgymcrt.ebo');
-    const bx=sh=>{const q=sh&&bbox(sh);return q?q.mx[0]-q.mn[0]:0};
+    const bx=sh=>{const q=sh&&bbox(sh,true);return q?q.mx[0]-q.mn[0]:0};
     if(si!==ci&&bx(a)&&bx(b)&&bx(b0)){const cur=bx(a)/bx(b),own=bx(a0)/bx(b0);const f=cur/own;
       if(f>1.5||f<1/1.5)L.push(['wn','크기: 경기장 가로/코트 가로 = '+cur.toFixed(2)+' (경기장의 원래 짝 코트에서는 '+own.toFixed(2)+') → 크기 차이가 커서 어긋날 수 있음']);
       else L.push(['ok','크기: 경기장/코트 가로 비율이 원래 짝과 비슷함('+cur.toFixed(2)+' vs '+own.toFixed(2)+')'])}}
@@ -281,7 +285,7 @@ function preview(){
         div.appendChild(tg);const m=document.createElement('div');m.className='m';m.textContent='텍스처 '+f.list.length+'개'+(f.list.length>shown?' (앞 '+shown+'개 표시)':'');div.appendChild(m)}
       else{const m=document.createElement('div');m.className='m';m.textContent='그림 목록을 읽지 못함';div.appendChild(m)}}
     if(raw&&SEL.endsWith('.ebo')){const sh=eboShapes(s.id,SEL);const m=document.createElement('div');m.className='m';
-      if(sh){const cv=document.createElement('canvas');cv.className='mini';cv.dataset.k=s.id+'|'+SEL;div.appendChild(cv);bindRot(cv);m.textContent='모양 '+sh.length+'개 · 삼각형 '+sh.reduce((a,x)=>a+x.tri.length/3,0).toLocaleString()+'개';}
+      if(sh){const cv=document.createElement('canvas');cv.className='mini';cv.dataset.k=s.id+'|'+SEL;div.appendChild(cv);bindRot(cv);m.textContent='모양 '+sh.length+'개 · 삼각형 '+sh.reduce((a,x)=>a+x.tri.length/3,0).toLocaleString()+'개'+(sh.some(x=>x.shell)?' · 껍질 '+sh.filter(x=>x.shell).map(x=>x.mat).join(','):'');}
       else m.textContent='모양을 읽지 못함(다른 점 형식)';div.appendChild(m)}
     $('pvs').appendChild(div)}
   redrawAll();

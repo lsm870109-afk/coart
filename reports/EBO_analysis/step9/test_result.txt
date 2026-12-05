@@ -1,0 +1,8 @@
+PASS 껍질 판정: B=ocld, D=skyDome, A·C=없음
+PASS B 가로 폭 483 → 143 (껍질 숨김)
+PASS 껍질 없는 A·C는 변화 없음
+PASS 미니 아래 껍질 표시
+PASS 미리보기 도구 B: 화면 반지름 242 → 71
+PASS 모양 표에 (껍질) 표시
+PASS 페이지 오류 없음 []
+ALL PASS

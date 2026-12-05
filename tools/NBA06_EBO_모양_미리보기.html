@@ -23,7 +23,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <div class="card"><div class="lay"><div>
 <div class="row"><button class="sec" id="vf">앞</button><button class="sec" id="vs">옆</button><button class="sec" id="vt">위</button><button class="sec" id="vi">비스듬히</button>
 <select id="vm"><option value="solid">면</option><option value="wire">선</option></select>
-<label class="m"><input type="checkbox" id="dim" checked> 선택 안 한 모양 흐리게</label><button class="sec" id="sa">모두 표시</button><button class="sec" id="sn">모두 숨김</button></div>
+<label class="m"><input type="checkbox" id="dim" checked> 선택 안 한 모양 흐리게</label><label class="m"><input type="checkbox" id="hs" checked> 하늘·바깥 껍질 숨기기</label><button class="sec" id="sa">모두 표시</button><button class="sec" id="sn">모두 숨김</button></div>
 <canvas id="cv" width="900" height="560"></canvas><div class="m">드래그=회전, 휠=확대/축소. 오른쪽 표에서 행을 클릭하면 그 모양이 강조됩니다.</div></div>
 <div id="ls"></div></div></div></main><script>
 const $=id=>document.getElementById(id);
@@ -74,13 +74,13 @@ function stripTris(s){const t=[];const idx=s.idx;for(let i=0;i+2<idx.length;i++)
 let SH=[],V={yaw:-0.6,pit:0.5,zoom:1,cx:0,cy:0,cz:0,R:50},SEL=-1,HID=new Set();
 function hue(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
 function load(u,label){
- const e=parseEbo(u);SH=shapes(u,e);SH.forEach((s,i)=>{s.tri=stripTris(s);s.col=hue(s.mat);s.i=i});
+ const e=parseEbo(u);SH=shapes(u,e);SH.forEach((s,i)=>{s.tri=stripTris(s);s.col=hue(s.mat);s.i=i});{const ex=SH.map(x=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}return Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])}),so=[...ex].sort((a,b)=>b-a);SH.forEach((x,i)=>{x.shell=/sky|cld|cloud/i.test(x.mat)||(so.length>1&&ex[i]===so[0]&&so[0]>2.5*so[1])})}
  SEL=-1;HID=new Set();$('st').textContent=label+' · 모양 '+SH.length+'개 · 삼각형 '+SH.reduce((a,s)=>a+s.tri.length/3,0).toLocaleString()+'개'+(SH.every(s=>s.okRec)?' · 기록과 실제 일치':' · 일부 기록 불일치');
  fit();lst();draw()}
-function fit(){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const s of SH){if(HID.has(s.i))continue;for(let i=0;i<s.n;i++)for(let a=0;a<3;a++){const v=s.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}}
+function fit(){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const s of SH){if(HID.has(s.i)||($('hs').checked&&s.shell))continue;for(let i=0;i<s.n;i++)for(let a=0;a<3;a++){const v=s.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}}
  if(mn[0]>mx[0]){mn=[-1,-1,-1];mx=[1,1,1]}V.cx=(mn[0]+mx[0])/2;V.cy=(mn[1]+mx[1])/2;V.cz=(mn[2]+mx[2])/2;V.R=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2||1;V.zoom=1}
 function lst(){let h='<table><tr><th></th><th>#</th><th>묶음</th><th>재질</th><th>점</th><th>삼각형</th></tr>';
- for(const s of SH)h+=`<tr data-i="${s.i}" class="${SEL===s.i?'sel':''}"><td><input type="checkbox" data-v="${s.i}" ${HID.has(s.i)?'':'checked'}> <span class="sw" style="background:hsl(${s.col},65%,55%)"></span></td><td>${s.i}</td><td>${s.group}</td><td>${s.mat}</td><td class="n">${s.n}</td><td class="n">${(s.tri.length/3)}</td></tr>`;
+ for(const s of SH)h+=`<tr data-i="${s.i}" class="${SEL===s.i?'sel':''}"><td><input type="checkbox" data-v="${s.i}" ${HID.has(s.i)?'':'checked'}> <span class="sw" style="background:hsl(${s.col},65%,55%)"></span></td><td>${s.i}</td><td>${s.group}</td><td>${s.mat}${s.shell?' <span class="m">(껍질)</span>':''}</td><td class="n">${s.n}</td><td class="n">${(s.tri.length/3)}</td></tr>`;
  $('ls').innerHTML=h+'</table>';
  $('ls').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=ev=>{if(ev.target.dataset.v!==undefined)return;SEL=SEL===+tr.dataset.i?-1:+tr.dataset.i;lst();draw()});
  $('ls').querySelectorAll('input[data-v]').forEach(cb=>cb.onchange=()=>{const i=+cb.dataset.v;cb.checked?HID.delete(i):HID.add(i);draw()})}
@@ -89,7 +89,7 @@ function draw(){const c=$('cv'),r=c.getBoundingClientRect(),dp=window.devicePixe
  const sc=Math.min(w,h)/2/V.R*0.9*V.zoom,cy=Math.cos(V.yaw),sy=Math.sin(V.yaw),cp=Math.cos(V.pit),sp=Math.sin(V.pit);
  const proj=(x,y,z)=>{x-=V.cx;y-=V.cy;z-=V.cz;const x1=x*cy+z*sy,z1=-x*sy+z*cy;const y2=y*cp-z1*sp,z2=y*sp+z1*cp;return[w/2+x1*sc,h/2-y2*sc,z2]};
  const dim=$('dim').checked&&SEL>=0,solid=$('vm').value==='solid',T=[];
- for(const s of SH){if(HID.has(s.i))continue;const P=new Float32Array(s.n*3);for(let i=0;i<s.n;i++){const p=proj(s.pos[i*3],s.pos[i*3+1],s.pos[i*3+2]);P[i*3]=p[0];P[i*3+1]=p[1];P[i*3+2]=p[2]}
+ for(const s of SH){if(HID.has(s.i)||($('hs').checked&&s.shell))continue;const P=new Float32Array(s.n*3);for(let i=0;i<s.n;i++){const p=proj(s.pos[i*3],s.pos[i*3+1],s.pos[i*3+2]);P[i*3]=p[0];P[i*3+1]=p[1];P[i*3+2]=p[2]}
   const hl=SEL===s.i,fade=dim&&!hl;
   for(let k=0;k<s.tri.length;k+=3){const a=s.tri[k]*3,b=s.tri[k+1]*3,c3=s.tri[k+2]*3;T.push([(P[a+2]+P[b+2]+P[c3+2])/3,P[a],P[a+1],P[b],P[b+1],P[c3],P[c3+1],s.col,hl,fade,P[a+2],P[b+2],P[c3+2]])}}
  T.sort((p,q)=>p[0]-q[0]);g.lineWidth=.5*dp;
@@ -112,6 +112,6 @@ cv.onpointermove=e=>{if(!drag)return;V.yaw+=(e.clientX-drag[0])*.008;V.pit=Math.
 cv.onpointerup=()=>{drag=null;cv.style.cursor='grab'};
 cv.onwheel=e=>{e.preventDefault();V.zoom=Math.max(.2,Math.min(30,V.zoom*(e.deltaY<0?1.15:1/1.15)));draw()};
 $('vf').onclick=()=>{V.yaw=0;V.pit=0;draw()};$('vs').onclick=()=>{V.yaw=Math.PI/2;V.pit=0;draw()};$('vt').onclick=()=>{V.yaw=0;V.pit=1.5707;draw()};$('vi').onclick=()=>{V.yaw=-.6;V.pit=.5;draw()};
-$('vm').onchange=draw;$('dim').onchange=draw;$('sa').onclick=()=>{HID=new Set();lst();draw()};$('sn').onclick=()=>{HID=new Set(SH.map(s=>s.i));lst();draw()};
+$('hs').onchange=()=>{fit();draw()};$('vm').onchange=draw;$('dim').onchange=draw;$('sa').onclick=()=>{HID=new Set();lst();draw()};$('sn').onclick=()=>{HID=new Set(SH.map(s=>s.i));lst();draw()};
 addEventListener('resize',draw);
 </script></body></html>
