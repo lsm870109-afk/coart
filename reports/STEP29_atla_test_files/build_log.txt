@@ -1,0 +1,22 @@
+원본 atla.viv 재조립: 바이트 동일(16바이트 정렬, 꼬리 b'\x00\x00\x00')
+시험2 교체 19개:
+  atla_lightbloom.fsh      ← pgym_lightbloom.fsh
+  atla_lightmap.fsh        ← pgym_lightmap.fsh
+  atlabbd.ebo              ← pgymbbd.ebo
+  atlabbd.fsh              ← pgymbbd.fsh
+  atlabbd_refl.ebo         ← pgymbbd_refl.ebo
+  atlabbd_refl.fsh         ← pgymbbd_refl.fsh
+  atlabbd_trans.ebo        ← pgymbbd_trans.ebo
+  atlacrt.ebo              ← pgymcrt.ebo
+  atlacrt.fsh              ← pgymcrt.fsh
+  atlacrt_vram.fsh         ← pgymcrt_vram.fsh
+  atlastd.ebo              ← pgymstd.ebo
+  atlastd.fsh              ← pgymstd.fsh
+  atlastd_3dcrowd.o        ← pgymstd_3dcrowd.o
+  atlastd_bloom.o          ← pgymstd_bloom.o
+  atlastd_highref.ebo      ← pgymstd_highref.ebo
+  atlastd_lowref.ebo       ← pgymstd_lowref.ebo
+  atlastd_scriptorInfo.o   ← pgymstd_scriptorInfo.o
+  atlastd_trans.ebo        ← pgymstd_trans.ebo
+  atlastd_vram.fsh         ← pgymstd_vram.fsh
+시험2 원본 유지 4개: ['atladorna.fsh', 'tnet.fsh', 'atlastd_flash.o', 'crowd3d.fsh']
