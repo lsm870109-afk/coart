@@ -24,8 +24,8 @@ td.pk{cursor:pointer;text-align:right;font-variant-numeric:tabular-nums}td.pk.on
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body><main>
 <h1>NBA06 코트 조합 도구</h1>
-<p class="sub">여러 개의 pgym viv(코트모음)를 불러와서, 경기장·코트·백보드 덩어리마다 "어느 viv의 것을 쓸지" 눌러 고르고 새 viv로 저장합니다. 원본은 수정하지 않고 새 파일로만 저장합니다.</p>
-<div class="warn">게임 안에서 조합이 정상으로 읽히는지는 아직 확인되지 않았습니다. 저장 전에 원본 pgym.viv를 꼭 백업하세요. 모델(.ebo)과 텍스처(.fsh)를 서로 다른 viv에서 섞으면 맞지 않을 수 있어서, 경기장·코트·백보드는 각각 한 덩어리로 하나의 viv만 고르게 했습니다(고급 체크로 풀 수 있음).</div>
+<p class="sub">여러 개의 경기장 viv(pgym 코트모음, atla, wash, dunk 등)를 불러와서, 경기장·코트·백보드 덩어리마다 "어느 viv의 것을 쓸지" 눌러 고르고 새 viv로 저장합니다. 원본은 수정하지 않고 새 파일로만 저장합니다.</p>
+<div class="warn">게임 안에서 조합이 정상으로 읽히는지는 아직 확인되지 않았습니다. 저장 전에 원본 viv를 꼭 백업하세요. 표의 ◇는 각 viv의 경기장 이름(pgym, atla 등)입니다. 모델(.ebo)과 텍스처(.fsh)를 서로 다른 viv에서 섞으면 맞지 않을 수 있어서, 경기장·코트·백보드는 각각 한 덩어리로 하나의 viv만 고르게 했습니다(고급 체크로 풀 수 있음).</div>
 <div class="card"><h2>1. viv 불러오기</h2>
 <div class="row"><input type="file" id="fl" multiple accept=".viv"> <span class="m" id="fst"></span></div>
 <div class="m">기준 viv에 없는 파일(예: 카메라 플래시 .o)은 처음에는 "넣지 않음"이며, 골라야 들어갑니다. 여러 개를 한 번에 선택할 수 있습니다. 내용이 완전히 같은 파일은 하나로 묶어 보여 줍니다.</div></div>
@@ -46,7 +46,7 @@ td.pk{cursor:pointer;text-align:right;font-variant-numeric:tabular-nums}td.pk.on
 <canvas id="mc" width="900" height="460" style="display:none;width:100%;height:460px;border:1px solid var(--bd);border-radius:8px;background:var(--chk);touch-action:none"></canvas>
 <div id="sl" style="display:none;margin-top:8px"></div></div>
 <div class="card" id="c4" style="display:none"><h2>3. 저장</h2>
-<div style="margin-bottom:8px"><label style="display:block"><input type="radio" name="sm" value="pgym" checked> 그대로 저장 — pgym 이름, 게임 원본 pgym 배치(128바이트 정렬)</label>
+<div style="margin-bottom:8px"><label style="display:block"><input type="radio" name="sm" value="pgym" checked> 그대로 저장 — pgym 이름, 게임 원본 pgym 배치(128바이트 정렬, L234 꼬리)</label>
 <label style="display:block"><input type="radio" name="sm" value="tgt"> 대상 경기장 이름으로 저장 — 게임이 읽는 경기장(예: atla)의 파일 이름·배치에 맞춤</label></div>
 <div id="tg" style="display:none;margin-bottom:8px" class="m">
 <div>대상 경기장의 원본 viv(읽기만 하며 수정하지 않습니다, 예: atla.viv): <input type="file" id="tf" accept=".viv"> <span id="tfs"></span></div>
@@ -143,17 +143,22 @@ function parseViv(d){
   for(let i=0;i<n;i++){const off=u32be(d,p),sz=u32be(d,p+4);let z=p+8;while(d[z]!==0)z++;
     if(off+sz>d.length)throw new Error('항목 범위 오류');
     ents.push({name:ascii(d,p+8,z),raw:d.slice(off,off+sz)});p=z+1}
-  return{ents,tail:d.slice(p,hs)};
+  return{ents,tail:d.slice(p,hs),be:u32le(d,4)!==d.length&&u32be(d,4)===d.length};
 }
+/* 경기장 이름(접두사) 감지: <이름>std.ebo 와 <이름>crt.ebo 가 같이 있는 이름. 도구 안에서는 모든 경기장을 'pgym' 이름으로 통일해 다룸 */
+function detectPrefix(ents){const nm=new Set(ents.map(x=>x.name));const c=ents.map(x=>x.name).filter(n=>/std\.ebo$/.test(n)&&!n.includes('_')).map(n=>n.slice(0,-7));
+  return c.find(q=>nm.has(q+'crt.ebo'))||c[0]||null}
+function normName(n,pre){if(!pre)return n;const r=n.slice(pre.length);return n.startsWith(pre)&&/^(std|crt|bbd|_|dorna)/.test(r)?'pgym'+r:n}
+const dn=n=>n.replace(/^pgym/,'◇');
 /* 게임 원본(pgym1/5/6/7)과 같은 배치: 128바이트 정렬, 'L234' 꼬리, 크기 필드는 LE */
-function buildViv(ents,tail,al){
+function buildViv(ents,tail,al,be){
   tail=tail||Uint8Array.of(0x4c,0x32,0x33,0x34,0,0,0,1);al=al||128;
   let dirend=16;for(const e of ents)dirend+=8+e.name.length+1;
   const hs=dirend+tail.length;let pos=Math.ceil(hs/al)*al;const offs=[];
   for(const e of ents){offs.push(pos);pos=Math.ceil((pos+e.raw.length)/al)*al}
   const total=offs[offs.length-1]+ents[ents.length-1].raw.length;
   const out=new Uint8Array(total),dv=new DataView(out.buffer);
-  out.set([0x42,0x49,0x47,0x46]);dv.setUint32(4,total,true);dv.setUint32(8,ents.length);dv.setUint32(12,hs);
+  out.set([0x42,0x49,0x47,0x46]);dv.setUint32(4,total,!be);dv.setUint32(8,ents.length);dv.setUint32(12,hs);
   let p=16;ents.forEach((e,i)=>{dv.setUint32(p,offs[i]);dv.setUint32(p+4,e.raw.length);for(let k=0;k<e.name.length;k++)out[p+8+k]=e.name.charCodeAt(k);p+=8+e.name.length;out[p++]=0});
   out.set(tail,p);ents.forEach((e,i)=>out.set(e.raw,offs[i]));return out;
 }
@@ -267,7 +272,7 @@ function checks(){
   const lr=NAMES.filter(n=>/lowref|highref/.test(n)).filter(n=>PICK[n]>=0).map(n=>PICK[n]);
   if(new Set(lr).size>1&&PICK['pgymstd.ebo']>=0)L.push(['wn','반사용 모델(lowref/highref)이 서로 다른 viv에서 옴']);
   return L}
-function renderChecks(){const L=checks();$('chk').innerHTML=L.length?'<ul style="margin:4px 0;padding-left:18px">'+L.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>':'<span class="m">점검할 항목이 없습니다.</span>';
+function renderChecks(){const L=checks();$('chk').innerHTML=L.length?'<ul style="margin:4px 0;padding-left:18px">'+L.map(x=>'<li class="'+x[0]+'">'+dn(x[1]).replace(/pgym(std|crt|bbd)/g,'◇$1')+'</li>').join('')+'</ul>':'<span class="m">점검할 항목이 없습니다.</span>';
   $('c5').style.display=''}
 const grpOf=n=>{const m=n.match(/^(pgym[a-z]+)/);return m?m[1]:(/^(pgym_)/.test(n)?'pgym_':'기타')};
 $('fl').onchange=async e=>{
@@ -275,10 +280,10 @@ $('fl').onchange=async e=>{
   for(const f of e.target.files){
     try{const d=new Uint8Array(await f.arrayBuffer()),h=fnv(d),pv=parseViv(d);
       if(seen.has(h)){seen.get(h).files.push(f.name);dup++;continue}
-      const s={id:SRC.length,label:'',files:[f.name],ents:new Map(pv.ents.map(x=>[x.name,x.raw])),order:pv.ents.map(x=>x.name),tail:pv.tail,
-        std:(()=>{try{const b=buildViv(pv.ents,pv.tail);return b.length===d.length&&b.every((v,i)=>v===d[i])}catch(_){return false}})()};
+      const pre=detectPrefix(pv.ents),s={id:SRC.length,label:'',files:[f.name],pre,ents:new Map(pv.ents.map(x=>[normName(x.name,pre),x.raw])),order:pv.ents.map(x=>normName(x.name,pre)),tail:pv.tail,
+        std:(()=>{try{const b=buildViv(pv.ents,pv.tail,128,pv.be);return b.length===d.length&&b.every((v,i)=>v===d[i])}catch(_){return false}})()};
       seen.set(h,s);SRC.push(s)}catch(err){$('fst').textContent=f.name+': '+err.message;return}}
-  SRC.forEach((s,i)=>s.label=String.fromCharCode(65+i)+' ('+s.files.join(', ')+')');
+  SRC.forEach((s,i)=>s.label=String.fromCharCode(65+i)+' ('+s.files.join(', ')+(s.pre?' · 경기장 이름 '+s.pre:' · 경기장 이름을 못 찾음')+')');
   $('fst').textContent=SRC.length+'종류 불러옴'+(dup?' (같은 내용 '+dup+'개는 묶음)':'');
   if(!SRC.length)return;
   const set=new Set();SRC.forEach(s=>s.order.forEach(n=>set.add(n)));
@@ -293,7 +298,7 @@ function applyGroup(g,i){GP[g]=i;for(const n of grpFiles(g))PICK[n]=SRC[i].ents.
 function setAll(i){PICK={};for(const g of GROUPS3)applyGroup(g,i);for(const n of indepNames())PICK[n]=SRC[i].ents.has(n)?i:-1}
 function rows(names){
   let h='<tr><th>파일</th>'+SRC.map(s=>'<th style="text-align:right">'+L(s.id)+'</th>').join('')+'<th title="'+(TG()?'대상 경기장의 원본 파일을 그대로 둠':'viv에 넣지 않음')+'">'+(TG()?'원본 유지':'넣지 않음')+'</th></tr>';
-  for(const n of names){h+='<tr data-n="'+n+'" class="'+(SEL===n?'sel':'')+'"><td class="nm" data-n="'+n+'">'+n+'</td>'+
+  for(const n of names){h+='<tr data-n="'+n+'" class="'+(SEL===n?'sel':'')+'"><td class="nm" data-n="'+n+'">'+dn(n)+'</td>'+
     SRC.map(s=>s.ents.has(n)?'<td class="pk'+(PICK[n]===s.id?' on':'')+'" data-n="'+n+'" data-s="'+s.id+'">'+s.ents.get(n).length.toLocaleString()+'</td>':'<td class="pk na">—</td>').join('')+
     '<td class="pk'+(PICK[n]===-1?' on':'')+'" data-n="'+n+'" data-s="-1" style="text-align:center">'+(PICK[n]===-1?'●':'')+'</td></tr>'}
   return h}
@@ -306,7 +311,7 @@ function render(){
   $('allb').querySelectorAll('button').forEach(b=>b.onclick=()=>{setAll(+b.dataset.all);render()});
   const adv=$('adv').checked;let gh='';
   for(const g of GROUPS3){const n=g+'.ebo',cur=adv?PICK[n]:GP[g],cnt=grpFiles(g).length;
-    gh+='<div class="gcard"><div class="gh">'+GN[g]+' <span class="m">('+g+' · 파일 '+cnt+'개 한 덩어리)</span> <button class="sec" data-pv="'+n+'">모델 미리보기</button></div><div class="gbs">'+
+    gh+='<div class="gcard"><div class="gh">'+GN[g]+' <span class="m">('+dn(g)+' · 파일 '+cnt+'개 한 덩어리)</span> <button class="sec" data-pv="'+n+'">모델 미리보기</button></div><div class="gbs">'+
       SRC.map(s=>{const has=s.ents.has(n),sh=has?eboShapes(s.id,n):null;
         return '<button class="gb'+(cur===s.id?' on':'')+'" data-g="'+g+'" data-s="'+s.id+'"'+(has?'':' disabled')+(adv?' disabled':'')+'><b>'+L(s.id)+'</b> '+s.files[0]+(sh?'<small>모양 '+sh.length+'개 · 삼각형 '+sh.reduce((a,x)=>a+x.tri.length/3,0).toLocaleString()+'개</small>':(has?'<small>모양을 읽지 못함</small>':'<small>이 viv에는 없음</small>'))+'</button>'}).join('')+'</div>'+(adv?'<div class="m">고급 모드: 아래 표에서 파일별로 고릅니다.</div>':'')+'</div>'}
   $('gc').innerHTML=gh;
@@ -338,33 +343,33 @@ let TGT=null;
 const smode=()=>document.querySelector('input[name=sm]:checked').value;const TG=()=>smode()==='tgt';
 document.querySelectorAll('input[name=sm]').forEach(r=>r.onchange=()=>{$('tg').style.display=smode()==='tgt'?'':'none';if(SRC.length)render()});
 $('tf').onchange=async e=>{TGT=null;const f=e.target.files[0];if(!f)return;
-  try{const d=new Uint8Array(await f.arrayBuffer()),pv=parseViv(d);let al=0;
-    for(const a of [128,64,32,16]){try{const b=buildViv(pv.ents,pv.tail,a);if(b.length===d.length&&b.every((v,k)=>v===d[k])){al=a;break}}catch(_){}}
-    TGT={name:f.name,ents:pv.ents,tail:pv.tail,al:al||16,exact:!!al};
-    $('tfs').textContent=pv.ents.length+'개 항목 · '+(al?al+'바이트 정렬로 원본을 그대로 재현함':'원본 배치를 그대로 재현하지 못해 16바이트 정렬로 저장함(주의)')}
+  try{const d=new Uint8Array(await f.arrayBuffer()),pv=parseViv(d);let al=0,be=pv.be;const pre=detectPrefix(pv.ents);
+    for(const a of [128,64,32,16,8,4,1]){try{const b=buildViv(pv.ents,pv.tail,a,pv.be);if(b.length===d.length&&b.every((v,k)=>v===d[k])){al=a;break}}catch(_){}}
+    TGT={name:f.name,ents:pv.ents,tail:pv.tail,al:al||16,be,exact:!!al,pre};if(pre)$('tp').value=pre;
+    $('tfs').textContent=pv.ents.length+'개 항목 · 경기장 이름 '+(pre||'못 찾음')+' · '+(al?(al===1?'틈 없이 붙여 저장':al+'바이트 정렬')+', 꼬리 '+pv.tail.length+'바이트, 크기 필드 '+(be?'BE':'LE')+' — 원본을 그대로 재현함':'원본 배치를 그대로 재현하지 못해 16바이트 정렬로 저장함(주의)')}
   catch(err){$('tfs').textContent=f.name+': '+err.message}};
 $('sv').onclick=()=>{
-  let ents=[],out,note='',fname='pgym_combined.viv',tailI=TAIL,al=128;
+  let ents=[],out,note='',fname='pgym_combined.viv',tailI=TAIL,al=128,be=false;
   if(smode()==='tgt'){
     if(!TGT){$('rep').innerHTML='<span class="bad">대상 경기장의 원본 viv를 먼저 불러오세요.</span>';return}
     const pre=$('tp').value.trim();if(!pre){$('rep').innerHTML='<span class="bad">대상 이름 앞부분을 적으세요.</span>';return}
     const rep=[],keep=[];
-    for(const t of TGT.ents){const m=t.name.startsWith(pre)?'pgym'+t.name.slice(pre.length):null;
+    for(const t of TGT.ents){const nn=normName(t.name,pre),m=nn!==t.name?nn:null;
       const kO=$('ks').checked&&/std_scriptorInfo\.o$/.test(t.name),i=m!==null?PICK[m]:-1;
       if(!kO&&i>=0&&SRC[i].ents.has(m)){ents.push({name:t.name,raw:SRC[i].ents.get(m)});rep.push(t.name+' ← '+L(i)+':'+m)}
       else{ents.push({name:t.name,raw:t.raw});keep.push(t.name)}}
-    const tn=new Set(TGT.ents.map(t=>t.name)),unused=NAMES.filter(n=>PICK[n]>=0&&n.startsWith('pgym')&&!tn.has(pre+n.slice(4)));
-    tailI=TGT.tail;al=TGT.al;fname=pre+'_combined.viv';
+    const tn=new Set(TGT.ents.map(t=>normName(t.name,pre))),unused=NAMES.filter(n=>PICK[n]>=0&&n.startsWith('pgym')&&!tn.has(n));
+    tailI=TGT.tail;al=TGT.al;be=TGT.be;fname=pre+'_combined.viv';
     note='<p class="m">바꿔 넣은 '+rep.length+'개: '+rep.join(', ')+'</p><p class="m">대상 원본 그대로 둔 '+keep.length+'개: '+keep.join(', ')+'</p>'+
       (unused.length?'<p class="m">대상 원본에 같은 이름이 없어 넣지 못한 조합 파일: '+unused.join(', ')+'</p>':'')+
-      '<p class="m">배치: '+al+'바이트 정렬, 꼬리 '+tailI.length+'바이트'+(TGT.exact?' (대상 원본 배치를 그대로 재현)':' (원본 배치 재현 실패 → 주의)')+' · 게임에 넣을 때 파일 이름을 '+TGT.name+'로 바꿔야 하며, 원본은 백업하세요.</p>'}
+      '<p class="m">배치: '+(al===1?'틈 없이 붙여 저장':al+'바이트 정렬')+', 꼬리 '+tailI.length+'바이트, 크기 필드 '+(be?'BE':'LE')+(TGT.exact?' (대상 원본 배치를 그대로 재현)':' (원본 배치 재현 실패 → 주의)')+' · 게임에 넣을 때 파일 이름을 '+TGT.name+'로 바꿔야 하며, 원본은 백업하세요.</p>'}
   else{
     const bi=baseIdx();
     // 항목 순서: 기준 viv의 순서를 따르고, 기준에 없는 이름은 뒤에 붙임
     const order=[...SRC[bi].order,...NAMES.filter(n=>!SRC[bi].ents.has(n))];  // 기준에 없는 이름은 고른 경우에만 뒤에 붙음
     for(const n of order){const i=PICK[n];if(i>=0&&SRC[i].ents.has(n))ents.push({name:n,raw:SRC[i].ents.get(n)})}
   }
-  out=buildViv(ents,tailI,al);
+  out=buildViv(ents,tailI,al,be);
   // 검증: 다시 읽어서 각 항목이 고른 viv의 것과 같은지
   let ok=true;const re=parseViv(out);
   if(re.ents.length!==ents.length)ok=false;

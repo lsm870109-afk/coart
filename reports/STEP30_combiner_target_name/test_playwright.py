@@ -26,7 +26,7 @@ async def main():
         await pg.check('input[name=sm][value=tgt]');chk(await pg.is_visible('#tg'),'대상 방식 선택 시 설정 칸이 보임')
         s=await save();chk(s==b'' and '먼저 불러오세요' in await pg.inner_text('#rep'),'원본 없이 저장하면 안내만 하고 파일을 만들지 않음')
         await pg.set_input_files('#tf',ORIG);await pg.wait_for_timeout(800)
-        t=await pg.inner_text('#tfs');print(t);chk('16바이트 정렬로 원본을 그대로 재현' in t,'대상 원본 배치 감지: 16바이트 정렬 재현')
+        t=await pg.inner_text('#tfs');print(t);chk('16바이트 정렬' in t and '원본을 그대로 재현함' in t,'대상 원본 배치 감지: 16바이트 정렬 재현')
         s=await save();ex=open(T3,'rb').read();print(len(s),len(ex))
         chk(s==ex,'대상 방식(scriptorInfo 유지) 저장 = 시험 3 파일과 바이트 동일')
         print(await pg.inner_text('#rep'))
