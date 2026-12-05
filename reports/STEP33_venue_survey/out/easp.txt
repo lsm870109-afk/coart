@@ -1,0 +1,33 @@
+파일 d8d68630-easp.viv 크기 950623 항목 22
+배치: 정렬 128 꼬리 4c32333400000001 첫 항목 시작 640
+항목 순서가 이름순: False
+--- 항목 ---
+  tnet.fsh                               6849  압축  b'\x10\xfb\x00@'
+  easpbbd_trans.ebo                      1506  압축  b'\x10\xfb\x00\x0e'
+  easpbbd_refl.fsh                       1345  압축  b'\x10\xfb\x00\x0c'
+  easpbbd_refl.ebo                      21987  압축  b'\x10\xfb\x00\xe8'
+  easpbbd.fsh                           28514  압축  b'\x10\xfb\x01\\'
+  easpbbd.ebo                           31790  압축  b'\x10\xfb\x016'
+  easp_lightmap.fsh                      7037  압축  b'\x10\xfb\x01\x00'
+  easpdorna.fsh                         24777  압축  b'\x10\xfb\x00\x80'
+  easpcrt_vram.fsh                      10445  압축  b'\x10\xfb\x00@'
+  easpcrt.fsh                           11069  압축  b'\x10\xfb\x00\xd5'
+  easpcrt.ebo                           14572  압축  b'\x10\xfb\x00\xe1'
+  easp_lightbloom.fsh                    7636  압축  b'\x10\xfb\x00@'
+  easpstd_vram.fsh                      97175  압축  b'\x10\xfb\x02O'
+  easpstd_trans.ebo                     59662  압축  b'\x10\xfb\x02Z'
+  easpstd_scriptorInfo.o                  471  압축  b'\x10\xfb\x00\x05'
+  easpstd_lowref.ebo                    69827  압축  b'\x10\xfb\x02\x81'
+  easpstd_highref.ebo                   69862  압축  b'\x10\xfb\x02\x81'
+  easpstd_bloom.o                       12017  압축  b'\x10\xfb\x00m'
+  easpstd_3dcrowd.o                     33024  압축  b'\x10\xfb\x02\x86'
+  easpstd.fsh                           75010  압축  b'\x10\xfb\x01\xa9'
+  easpstd.ebo                          228308  압축  b'\x10\xfb\x08\x82'
+  crowd3d.fsh                          136031  압축  b'\x10\xfb\x04\x00'
+--- 경기장 이름 후보(…std.ebo): ['easp']
+=== easp: 이름이 easp로 시작하는 항목 20개; 나머지 2개: ['tnet.fsh', 'crowd3d.fsh']
+  easpstd.ebo: 모양 70개 재질 70개(서로 다른 67) 텍스처 75개 | 재질 중 텍스처 이름 있음 70/70 | 못 찾음 [] | 머리말크기==길이 True
+  easpcrt.ebo: 모양 7개 재질 7개(서로 다른 5) 텍스처 5개 | 재질 중 텍스처 이름 있음 7/7 | 못 찾음 [] | 머리말크기==길이 True
+  easpbbd.ebo: 모양 12개 재질 12개(서로 다른 8) 텍스처 10개 | 재질 중 텍스처 이름 있음 12/12 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'easpstd_scriptorInfo.o': 471, 'easpstd_bloom.o': 12017, 'easpstd_3dcrowd.o': 33024}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh', 'crowd3d.fsh']

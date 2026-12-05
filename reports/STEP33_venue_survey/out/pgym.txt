@@ -1,0 +1,31 @@
+파일 4239ad96-pgym.viv 크기 675086 항목 20
+배치: 정렬 128 꼬리 4c32333400000001 첫 항목 시작 512
+항목 순서가 이름순: False
+--- 항목 ---
+  tnet.fsh                               6849  압축  b'\x10\xfb\x00@'
+  pgymbbd_trans.ebo                      1506  압축  b'\x10\xfb\x00\x0e'
+  pgymbbd_refl.fsh                        953  압축  b'\x10\xfb\x00\x06'
+  pgymbbd_refl.ebo                      13172  압축  b'\x10\xfb\x00u'
+  pgymbbd.fsh                           19777  압축  b'\x10\xfb\x00\x99'
+  pgymbbd.ebo                           19081  압축  b'\x10\xfb\x00\x98'
+  pgym_lightmap.fsh                     11077  압축  b'\x10\xfb\x01\x00'
+  pgymcrt_vram.fsh                       7908  압축  b'\x10\xfb\x00 '
+  pgymcrt.fsh                             644  압축  b'\x10\xfb\x00k'
+  pgymcrt.ebo                           18050  압축  b'\x10\xfb\x01\x13'
+  pgym_lightbloom.fsh                    7636  압축  b'\x10\xfb\x00@'
+  pgymstd_vram.fsh                     219022  압축  b'\x10\xfb\x04\n'
+  pgymstd_trans.ebo                     12389  압축  b'\x10\xfb\x00\x84'
+  pgymstd_scriptorInfo.o                  286  압축  b'\x10\xfb\x00\x02'
+  pgymstd_lowref.ebo                    73334  압축  b'\x10\xfb\x02H'
+  pgymstd_highref.ebo                   73334  압축  b'\x10\xfb\x02H'
+  pgymstd_bloom.o                        2020  압축  b'\x10\xfb\x00\x16'
+  pgymstd_3dcrowd.o                       285  압축  b'\x10\xfb\x00\x02'
+  pgymstd.fsh                            1600  압축  b'\x10\xfb\x00\x0b'
+  pgymstd.ebo                          184462  압축  b'\x10\xfb\x05\xd1'
+--- 경기장 이름 후보(…std.ebo): ['pgym']
+=== pgym: 이름이 pgym로 시작하는 항목 19개; 나머지 1개: ['tnet.fsh']
+  pgymstd.ebo: 모양 18개 재질 18개(서로 다른 12) 텍스처 13개 | 재질 중 텍스처 이름 있음 18/18 | 못 찾음 [] | 머리말크기==길이 True
+  pgymcrt.ebo: 모양 9개 재질 9개(서로 다른 4) 텍스처 6개 | 재질 중 텍스처 이름 있음 9/9 | 못 찾음 [] | 머리말크기==길이 True
+  pgymbbd.ebo: 모양 3개 재질 3개(서로 다른 3) 텍스처 5개 | 재질 중 텍스처 이름 있음 3/3 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'pgymstd_scriptorInfo.o': 286, 'pgymstd_bloom.o': 2020, 'pgymstd_3dcrowd.o': 285}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh']

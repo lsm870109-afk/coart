@@ -1,0 +1,33 @@
+파일 439cfc81-chic.viv 크기 1376784 항목 22
+배치: 정렬 재현 실패 꼬리  첫 항목 시작 537
+항목 순서가 이름순: False
+--- 항목 ---
+  tnet.fsh                               6849  압축  b'\x10\xfb\x00@'
+  chicbbd_trans.ebo                      1510  압축  b'\x10\xfb\x00\x0e'
+  chicbbd_refl.fsh                       1495  압축  b'\x10\xfb\x00\r'
+  chicbbd_refl.ebo                      21786  압축  b'\x10\xfb\x00\xe2'
+  chicbbd.fsh                           93728  원본  b'ShpF'
+  chicbbd.ebo                           32796  압축  b'\x10\xfb\x01,'
+  chic_lightmap.fsh                      9523  압축  b'\x10\xfb\x01\x00'
+  chicdorna.fsh                         32864  원본  b'ShpF'
+  chiccrt_vram.fsh                     147280  원본  b'ShpF'
+  chiccrt.fsh                           71028  원본  b'ShpF'
+  chiccrt.ebo                           68630  원본  b'EBO\x00'
+  crowd3d.fsh                          132268  압축  b'\x10\xfb\x04\x00'
+  chic_lightbloom.fsh                    7636  압축  b'\x10\xfb\x00@'
+  chicstd_vram.fsh                     153216  원본  b'ShpF'
+  chicstd_trans.ebo                     59027  압축  b'\x10\xfb\x02\x0b'
+  chicstd_scriptorInfo.o                  518  압축  b'\x10\xfb\x00\x05'
+  chicstd_lowref.ebo                    71904  압축  b'\x10\xfb\x02\xae'
+  chicstd_highref.ebo                   71892  압축  b'\x10\xfb\x02\xae'
+  chicstd_bloom.o                        3410  압축  b'\x10\xfb\x006'
+  chicstd_3dcrowd.o                     32851  압축  b'\x10\xfb\x02\x8b'
+  chicstd.fsh                           47104  원본  b'ShpF'
+  chicstd.ebo                          308932  압축  b'\x10\xfb\x0b\xda'
+--- 경기장 이름 후보(…std.ebo): ['chic']
+=== chic: 이름이 chic로 시작하는 항목 20개; 나머지 2개: ['tnet.fsh', 'crowd3d.fsh']
+  chicstd.ebo: 모양 84개 재질 84개(서로 다른 79) 텍스처 94개 | 재질 중 텍스처 이름 있음 84/84 | 못 찾음 [] | 머리말크기==길이 True
+  chiccrt.ebo: 모양 15개 재질 15개(서로 다른 9) 텍스처 12개 | 재질 중 텍스처 이름 있음 15/15 | 못 찾음 [] | 머리말크기==길이 False
+  chicbbd.ebo: 모양 13개 재질 13개(서로 다른 9) 텍스처 11개 | 재질 중 텍스처 이름 있음 13/13 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'chicstd_scriptorInfo.o': 518, 'chicstd_bloom.o': 3410, 'chicstd_3dcrowd.o': 32851}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh', 'crowd3d.fsh']

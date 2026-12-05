@@ -1,0 +1,35 @@
+파일 cf3e0307-dkdy.viv 크기 1148511 항목 24
+배치: 정렬 재현 실패 꼬리  첫 항목 시작 590
+항목 순서가 이름순: False
+--- 항목 ---
+  tnet.fsh                              16480  원본  b'ShpF'
+  dkdybbd_trans.ebo                      1509  압축  b'\x10\xfb\x00\x0e'
+  dkdybbd_refl.fsh                       1395  압축  b'\x10\xfb\x00\r'
+  dkdybbd_refl.ebo                      21786  압축  b'\x10\xfb\x00\xe2'
+  dkdybbd.fsh                           93728  원본  b'ShpF'
+  dkdybbd.ebo                           32779  압축  b'\x10\xfb\x01,'
+  dkdy_lightmap.fsh                      7037  압축  b'\x10\xfb\x01\x00'
+  dkdydorna.fsh                         32864  원본  b'ShpF'
+  dkdycrt_vram.fsh                      54800  원본  b'ShpF'
+  dkdycrt.fsh                           68336  원본  b'ShpF'
+  dkdycrt.ebo                           74418  원본  b'EBO\x00'
+  dunk.fsh                              66748  압축  b'\x10\xfb\n\n'
+  dkdy_lightbloom.fsh                   31628  압축  b'\x10\xfb\x01\x00'
+  dkdystd_vram.fsh                     142672  원본  b'ShpF'
+  dkdystd_trans.ebo                     63432  압축  b'\x10\xfb\x02\x95'
+  dkdystd_scriptorInfo.o                  364  압축  b'\x10\xfb\x00\x04'
+  dkdystd_lowref.ebo                    42146  압축  b'\x10\xfb\x01\x9b'
+  dkdystd_highref.ebo                   42119  압축  b'\x10\xfb\x01\x9c'
+  dkdystd_bloom.o                       26446  압축  b'\x10\xfb\x01\x1f'
+  dkdystd_3dsecurity.o                   2103  압축  b'\x10\xfb\x00\x15'
+  dkdystd_3dcrowd.o                     25755  압축  b'\x10\xfb\x01\xd6'
+  dkdystd_3dcamera.o                     4450  압축  b'\x10\xfb\x00.'
+  dkdystd.fsh                           55904  원본  b'ShpF'
+  dkdystd.ebo                          239022  압축  b'\x10\xfb\x08\xb7'
+--- 경기장 이름 후보(…std.ebo): ['dkdy']
+=== dkdy: 이름이 dkdy로 시작하는 항목 22개; 나머지 2개: ['tnet.fsh', 'dunk.fsh']
+  dkdystd.ebo: 모양 68개 재질 68개(서로 다른 59) 텍스처 73개 | 재질 중 텍스처 이름 있음 66/68 | 못 찾음 ['jumbotrontva'] | 머리말크기==길이 True
+  dkdycrt.ebo: 모양 15개 재질 15개(서로 다른 11) 텍스처 12개 | 재질 중 텍스처 이름 있음 15/15 | 못 찾음 [] | 머리말크기==길이 True
+  dkdybbd.ebo: 모양 13개 재질 13개(서로 다른 9) 텍스처 11개 | 재질 중 텍스처 이름 있음 13/13 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'dkdystd_scriptorInfo.o': 364, 'dkdystd_bloom.o': 26446, 'dkdystd_3dsecurity.o': 2103, 'dkdystd_3dcrowd.o': 25755, 'dkdystd_3dcamera.o': 4450}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh', 'dunk.fsh']

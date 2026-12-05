@@ -1,0 +1,35 @@
+파일 8a5b2a0b-dk3p.viv 크기 1285320 항목 24
+배치: 정렬 재현 실패 꼬리  첫 항목 시작 590
+항목 순서가 이름순: False
+--- 항목 ---
+  tnet.fsh                              16480  원본  b'ShpF'
+  dk3pbbd_trans.ebo                      1506  압축  b'\x10\xfb\x00\x0e'
+  dk3pbbd_refl.fsh                       1420  압축  b'\x10\xfb\x00\r'
+  dk3pbbd_refl.ebo                      21786  압축  b'\x10\xfb\x00\xe2'
+  dk3pbbd.fsh                           93728  원본  b'ShpF'
+  dk3pbbd.ebo                           32779  압축  b'\x10\xfb\x01,'
+  dk3p_lightmap.fsh                      7037  압축  b'\x10\xfb\x01\x00'
+  dk3pdorna.fsh                         32864  원본  b'ShpF'
+  dk3pcrt_vram.fsh                      57520  원본  b'ShpF'
+  dk3pcrt.fsh                           72480  원본  b'ShpF'
+  dk3pcrt.ebo                           74680  원본  b'EBO\x00'
+  dunk.fsh                              66748  압축  b'\x10\xfb\n\n'
+  dk3p_lightbloom.fsh                   31628  압축  b'\x10\xfb\x01\x00'
+  dk3pstd_vram.fsh                     150944  원본  b'ShpF'
+  dk3pstd_trans.ebo                     61187  압축  b'\x10\xfb\x02|'
+  dk3pstd_scriptorInfo.o                  364  압축  b'\x10\xfb\x00\x04'
+  dk3pstd_lowref.ebo                    86050  압축  b'\x10\xfb\x03i'
+  dk3pstd_highref.ebo                   86050  압축  b'\x10\xfb\x03i'
+  dk3pstd_bloom.o                       22641  압축  b'\x10\xfb\x00\xf3'
+  dk3pstd_3dsecurity.o                   2103  압축  b'\x10\xfb\x00\x15'
+  dk3pstd_3dcrowd.o                     25184  압축  b'\x10\xfb\x01\xcf'
+  dk3pstd_3dcamera.o                     4448  압축  b'\x10\xfb\x00.'
+  dk3pstd.fsh                           56656  원본  b'ShpF'
+  dk3pstd.ebo                          278447  압축  b'\x10\xfb\nn'
+--- 경기장 이름 후보(…std.ebo): ['dk3p']
+=== dk3p: 이름이 dk3p로 시작하는 항목 22개; 나머지 2개: ['tnet.fsh', 'dunk.fsh']
+  dk3pstd.ebo: 모양 70개 재질 70개(서로 다른 61) 텍스처 76개 | 재질 중 텍스처 이름 있음 68/70 | 못 찾음 ['jumbotrontva'] | 머리말크기==길이 True
+  dk3pcrt.ebo: 모양 15개 재질 15개(서로 다른 11) 텍스처 13개 | 재질 중 텍스처 이름 있음 15/15 | 못 찾음 [] | 머리말크기==길이 True
+  dk3pbbd.ebo: 모양 13개 재질 13개(서로 다른 9) 텍스처 11개 | 재질 중 텍스처 이름 있음 13/13 | 못 찾음 [] | 머리말크기==길이 True
+  .o 파일: {'dk3pstd_scriptorInfo.o': 364, 'dk3pstd_bloom.o': 22641, 'dk3pstd_3dsecurity.o': 2103, 'dk3pstd_3dcrowd.o': 25184, 'dk3pstd_3dcamera.o': 4448}
+--- 짝 없는 .fsh/.ebo --- ['tnet.fsh', 'dunk.fsh']
