@@ -43,7 +43,14 @@ td.pk{cursor:pointer;text-align:right;font-variant-numeric:tabular-nums}td.pk.on
 <div class="row"><label class="m"><input type="checkbox" id="hs" checked> 미리보기에서 하늘·바깥 껍질 모양 숨기기</label><button class="sec" id="mv">지금 조합의 모델 보기 (경기장+코트+백보드)</button><span class="m">드래그=회전, 휠=확대/축소. 읽기 전용 미리보기입니다.</span></div>
 <canvas id="mc" width="900" height="460" style="display:none;width:100%;height:460px;border:1px solid var(--bd);border-radius:8px;background:var(--chk);touch-action:none"></canvas></div>
 <div class="card" id="c4" style="display:none"><h2>3. 저장</h2>
-<div class="row"><button id="sv">조합한 viv 저장 (pgym_combined.viv)</button></div><div id="rep" class="m"></div></div>
+<div style="margin-bottom:8px"><label style="display:block"><input type="radio" name="sm" value="pgym" checked> 그대로 저장 — pgym 이름, 게임 원본 pgym 배치(128바이트 정렬)</label>
+<label style="display:block"><input type="radio" name="sm" value="tgt"> 대상 경기장 이름으로 저장 — 게임이 읽는 경기장(예: atla)의 파일 이름·배치에 맞춤</label></div>
+<div id="tg" style="display:none;margin-bottom:8px" class="m">
+<div>대상 경기장의 원본 viv(읽기만 하며 수정하지 않습니다, 예: atla.viv): <input type="file" id="tf" accept=".viv"> <span id="tfs"></span></div>
+<div style="margin-top:4px">대상 이름 앞부분: <input id="tp" value="atla" size="8" style="font:inherit"> (파일 이름 pgymstd.ebo → atlastd.ebo)</div>
+<label style="display:block;margin-top:4px"><input type="checkbox" id="ks" checked> scriptorInfo.o(후보 벤치·터널 위치)는 대상 원본 것을 유지 — 끄면 후보가 코트 중앙에 앉을 수 있음(STEP29 시험 2→3 확인)</label>
+<div>대상 원본에 있는 파일 중 이름 앞부분이 맞는 것만 바꿔 넣고, 나머지는 대상 원본 것을 그대로 둡니다. 배치(정렬·꼬리)는 대상 원본을 그대로 재현하는 것으로 정합니다.</div></div>
+<div class="row"><button id="sv">조합한 viv 저장</button></div><div id="rep" class="m"></div></div>
 </main><script>
 const u32be=(d,o)=>((d[o]<<24)|(d[o+1]<<16)|(d[o+2]<<8)|d[o+3])>>>0;
 const u32le=(d,o)=>(d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0;
@@ -312,20 +319,45 @@ function preview(){
     $('pvs').appendChild(div)}
   redrawAll();
 }
+let TGT=null;
+const smode=()=>document.querySelector('input[name=sm]:checked').value;
+document.querySelectorAll('input[name=sm]').forEach(r=>r.onchange=()=>{$('tg').style.display=smode()==='tgt'?'':'none'});
+$('tf').onchange=async e=>{TGT=null;const f=e.target.files[0];if(!f)return;
+  try{const d=new Uint8Array(await f.arrayBuffer()),pv=parseViv(d);let al=0;
+    for(const a of [128,64,32,16]){try{const b=buildViv(pv.ents,pv.tail,a);if(b.length===d.length&&b.every((v,k)=>v===d[k])){al=a;break}}catch(_){}}
+    TGT={name:f.name,ents:pv.ents,tail:pv.tail,al:al||16,exact:!!al};
+    $('tfs').textContent=pv.ents.length+'개 항목 · '+(al?al+'바이트 정렬로 원본을 그대로 재현함':'원본 배치를 그대로 재현하지 못해 16바이트 정렬로 저장함(주의)')}
+  catch(err){$('tfs').textContent=f.name+': '+err.message}};
 $('sv').onclick=()=>{
-  const ents=[],bi=baseIdx();
-  // 항목 순서: 기준 viv의 순서를 따르고, 기준에 없는 이름은 뒤에 붙임
-  const order=[...SRC[bi].order,...NAMES.filter(n=>!SRC[bi].ents.has(n))];  // 기준에 없는 이름은 고른 경우에만 뒤에 붙음
-  for(const n of order){const i=PICK[n];if(i>=0&&SRC[i].ents.has(n))ents.push({name:n,raw:SRC[i].ents.get(n)})}
-  const out=buildViv(ents,TAIL);
+  let ents=[],out,note='',fname='pgym_combined.viv',tailI=TAIL,al=128;
+  if(smode()==='tgt'){
+    if(!TGT){$('rep').innerHTML='<span class="bad">대상 경기장의 원본 viv를 먼저 불러오세요.</span>';return}
+    const pre=$('tp').value.trim();if(!pre){$('rep').innerHTML='<span class="bad">대상 이름 앞부분을 적으세요.</span>';return}
+    const rep=[],keep=[];
+    for(const t of TGT.ents){const m=t.name.startsWith(pre)?'pgym'+t.name.slice(pre.length):null;
+      const kO=$('ks').checked&&/std_scriptorInfo\.o$/.test(t.name),i=m!==null?PICK[m]:-1;
+      if(!kO&&i>=0&&SRC[i].ents.has(m)){ents.push({name:t.name,raw:SRC[i].ents.get(m)});rep.push(t.name+' ← '+L(i)+':'+m)}
+      else{ents.push({name:t.name,raw:t.raw});keep.push(t.name)}}
+    const tn=new Set(TGT.ents.map(t=>t.name)),unused=NAMES.filter(n=>PICK[n]>=0&&n.startsWith('pgym')&&!tn.has(pre+n.slice(4)));
+    tailI=TGT.tail;al=TGT.al;fname=pre+'_combined.viv';
+    note='<p class="m">바꿔 넣은 '+rep.length+'개: '+rep.join(', ')+'</p><p class="m">대상 원본 그대로 둔 '+keep.length+'개: '+keep.join(', ')+'</p>'+
+      (unused.length?'<p class="m">대상 원본에 같은 이름이 없어 넣지 못한 조합 파일: '+unused.join(', ')+'</p>':'')+
+      '<p class="m">배치: '+al+'바이트 정렬, 꼬리 '+tailI.length+'바이트'+(TGT.exact?' (대상 원본 배치를 그대로 재현)':' (원본 배치 재현 실패 → 주의)')+' · 게임에 넣을 때 파일 이름을 '+TGT.name+'로 바꿔야 하며, 원본은 백업하세요.</p>'}
+  else{
+    const bi=baseIdx();
+    // 항목 순서: 기준 viv의 순서를 따르고, 기준에 없는 이름은 뒤에 붙임
+    const order=[...SRC[bi].order,...NAMES.filter(n=>!SRC[bi].ents.has(n))];  // 기준에 없는 이름은 고른 경우에만 뒤에 붙음
+    for(const n of order){const i=PICK[n];if(i>=0&&SRC[i].ents.has(n))ents.push({name:n,raw:SRC[i].ents.get(n)})}
+  }
+  out=buildViv(ents,tailI,al);
   // 검증: 다시 읽어서 각 항목이 고른 viv의 것과 같은지
   let ok=true;const re=parseViv(out);
   if(re.ents.length!==ents.length)ok=false;
   re.ents.forEach((e,i)=>{if(e.name!==ents[i].name||fnv(e.raw)!==fnv(ents[i].raw))ok=false});
   const blob=new Blob([out],{type:'application/octet-stream'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='pgym_combined.viv';a.click();
-  window.__saved=out;
+  a.href=URL.createObjectURL(blob);a.download=fname;a.click();
+  window.__saved=out;window.__fname=fname;
   const gs=GROUPS3.map(g=>GN[g]+' '+(PICK[g+'.ebo']>=0?L(PICK[g+'.ebo']):'없음')).join(' · '),ind=indepNames().filter(n=>PICK[n]>=0).map(n=>n+' ← '+L(PICK[n]));
-  $('rep').innerHTML='<p>'+(ok?'<span class="ok">다시 읽기 검증 통과</span>':'<span class="bad">검증 실패</span>')+' · '+ents.length+'개 항목 · '+out.length.toLocaleString()+' B</p><p class="m">덩어리: '+gs+'</p><p class="m">따로 고른 파일: '+(ind.length?ind.join(', '):'없음')+'</p><p class="m">게임 안 동작은 확인되지 않았습니다.</p>';
+  $('rep').innerHTML='<p>'+(ok?'<span class="ok">다시 읽기 검증 통과</span>':'<span class="bad">검증 실패</span>')+' · '+fname+' · '+ents.length+'개 항목 · '+out.length.toLocaleString()+' B</p><p class="m">덩어리: '+gs+'</p>'+(smode()==='tgt'?note:'<p class="m">따로 고른 파일: '+(ind.length?ind.join(', '):'없음')+'</p>')+'<p class="m">게임 안 동작: pgym2를 atla 이름으로 넣은 시험 파일에서는 실행됐지만(STEP29), 이 도구가 만든 파일은 확인되지 않았습니다.</p>';
 };
 </script></body></html>
