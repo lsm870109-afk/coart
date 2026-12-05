@@ -1,0 +1,13 @@
+PASS 7개 중 같은 내용 묶음 → 4종류: 4종류 불러옴 (같은 내용 3개는 묶음)
+PASS 항목 이름 합집합 21개
+PASS 기준 A 그대로 저장 = pgym1.viv와 바이트 동일
+PASS 다시 읽기 검증 통과
+PASS pgymcrt 묶음 파일이 4번 것과 동일
+PASS 나머지는 기준(1번) 것과 동일
+PASS 항목 수 유지 20
+PASS 조합 저장도 다시 읽기 검증 통과
+PASS pgymcrt.fsh 미리보기 그림 14개
+PASS 4종류 모두 그림이 나옴(압축 파일 포함) [5, 6, 1, 2]
+PASS pgymstd.fsh도 4종류 모두 그림 [4, 6, 4, 12]
+PASS 페이지 오류 없음 []
+ALL PASS

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBA06 코트 조합 도구</title>
+<style>
+:root{--bg:#f4f4f1;--fg:#1c1c1a;--mut:#65655f;--card:#fff;--bd:#d6d6cf;--ac:#2f5d8a;--warn:#a1521a;--ok:#2b7a45;--bad:#b3261e;--chk:#e9e9e4}
+@media (prefers-color-scheme:dark){:root{--bg:#161719;--fg:#e8e8e4;--mut:#9a9a93;--card:#202225;--bd:#3a3c40;--ac:#7fb0e0;--warn:#e0a060;--ok:#6cc58a;--bad:#f08a82;--chk:#2a2c2f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 8px}
+.sub,.m{color:var(--mut);font-size:13px}.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:0 0 14px}
+.warn{border-left:4px solid var(--warn);padding:8px 10px;background:var(--chk);border-radius:6px;font-size:13px}
+button,select,input{font:inherit}button{background:var(--ac);color:#fff;border:0;border-radius:7px;padding:7px 12px;cursor:pointer}
+button.sec{background:var(--chk);color:var(--fg);border:1px solid var(--bd)}button:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:5px 6px;text-align:left;vertical-align:middle}
+tr.sel{background:var(--chk)}tr.chg td:first-child{border-left:3px solid var(--ac)}td.num{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+.pvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pv{border:1px solid var(--bd);border-radius:8px;padding:6px;background:var(--chk);font-size:12px}
+.pv.use{outline:2px solid var(--ac)}.tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tg canvas{height:56px;max-width:100%;image-rendering:pixelated;border:1px solid var(--bd);background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/10px 10px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style></head><body><main>
+<h1>NBA06 코트 조합 도구</h1>
+<p class="sub">여러 개의 pgym viv(코트모음)를 불러와서, 안에 든 파일마다 "어느 viv의 것을 쓸지" 골라 새 viv로 저장합니다. 원본은 수정하지 않고 새 파일로만 저장합니다.</p>
+<div class="warn">게임 안에서 조합이 정상으로 읽히는지는 아직 확인되지 않았습니다. 저장 전에 원본 pgym.viv를 꼭 백업하세요. 모델(.ebo)과 텍스처(.fsh)를 서로 다른 viv에서 섞으면 맞지 않을 수 있어서, 같은 이름 묶음(pgymstd, pgymcrt, pgymbbd)은 한꺼번에 고르는 단추를 두었습니다.</div>
+<div class="card"><h2>1. viv 불러오기</h2>
+<div class="row"><input type="file" id="fl" multiple accept=".viv"> <span class="m" id="fst"></span></div>
+<div class="m">기준 viv에 없는 파일(예: 카메라 플래시 .o)은 처음에는 "넣지 않음"이며, 골라야 들어갑니다. 여러 개를 한 번에 선택할 수 있습니다. 내용이 완전히 같은 파일은 하나로 묶어 보여 줍니다.</div></div>
+<div class="card" id="c2" style="display:none"><h2>2. 어디 것을 쓸지 고르기</h2>
+<div class="row"><label>기준 viv(처음 값) <select id="base"></select></label><span id="grp"></span></div>
+<table id="tb"></table></div>
+<div class="card" id="c3" style="display:none"><h2>미리보기 · <span id="pvn"></span></h2><div class="pvs" id="pvs"></div></div>
+<div class="card" id="c4" style="display:none"><h2>3. 저장</h2>
+<div class="row"><button id="sv">조합한 viv 저장 (pgym_combined.viv)</button></div><div id="rep" class="m"></div></div>
+</main><script>
+const u32be=(d,o)=>((d[o]<<24)|(d[o+1]<<16)|(d[o+2]<<8)|d[o+3])>>>0;
+const u32le=(d,o)=>(d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0;
+const ascii=(d,a,b)=>String.fromCharCode(...d.subarray(a,b));
+
+const u16be=(d,o)=>(d[o]<<8)|d[o+1];
+function parseFsh(d){
+  if(ascii(d,0,4)!=='ShpF') return null;
+  const cnt=u32be(d,8);let p=16;const list=[];
+  for(let i=0;i<cnt;i++){
+    const off=u32be(d,p),size=u32be(d,p+4),tag=ascii(d,p+8,p+12);p+=12;
+    let q=p;while(d[q]!==0)q++;const suf=ascii(d,p,q);p=q+1;
+    if(off+32>d.length||off+size>d.length) throw new Error('fsh 항목 범위 오류: '+tag+suf);
+    const d0=u32le(d,off);
+    list.push({name:tag+suf,off,size,code:d0&255,levels:(d0>>>28)+1,w:u32le(d,off+24),h:u32le(d,off+28)});
+  }
+  const tile=list.every((e,i)=>i===0||list[i-1].off+list[i-1].size===e.off);
+  return {list,tile};
+}
+const e565=c=>[Math.floor(((c>>11)&31)*255/31),Math.floor(((c>>5)&63)*255/63),Math.floor((c&31)*255/31)];
+function decDXT(d,o,w,h,kind){
+  const out=new Uint8ClampedArray(w*h*4);const bw=(w+3)>>2,bh=(h+3)>>2,bs=kind===1?8:16;
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+    const p=o+(by*bw+bx)*bs,c=p+(kind===1?0:8);
+    const c0=d[c]|(d[c+1]<<8),c1=d[c+2]|(d[c+3]<<8);
+    const a=e565(c0),b=e565(c1),P=[a,b];
+    if(c0>c1){P[2]=a.map((v,i)=>Math.floor((2*v+b[i])/3));P[3]=a.map((v,i)=>Math.floor((v+2*b[i])/3));}
+    else{P[2]=a.map((v,i)=>Math.floor((v+b[i])/2));P[3]=[0,0,0];}
+    const bits=u32le(d,c+4);
+    for(let k=0;k<16;k++){
+      const x=bx*4+(k&3),y=by*4+(k>>2);if(x>=w||y>=h)continue;
+      const q=P[(bits>>>(2*k))&3],t=(y*w+x)*4;
+      out[t]=q[0];out[t+1]=q[1];out[t+2]=q[2];
+      out[t+3]=kind===1?255:((d[p+(k>>1)]>>((k&1)*4))&15)*17;
+    }
+  }
+  return out;
+}
+function refdec(b){
+  const fl=b[0]; if(b[1]!==0xFB) throw new Error('refpack 아님');
+  let p=2; const n=(fl&0x80)?4:3; if(fl&1) p+=n;
+  let size=0; for(let i=0;i<n;i++) size=size*256+b[p+i]; p+=n;
+  const out=new Uint8Array(size); let q=0;
+  const lits=nl=>{for(let i=0;i<nl;i++) out[q++]=b[p++];};
+  const copy=(l,o)=>{for(let i=0;i<l;i++){out[q]=out[q-o];q++;}};
+  while(p<b.length){
+    const c=b[p++];
+    if(c<0x80){const c1=b[p++];const nl=c&3;lits(nl);copy(((c&0x1c)>>2)+3,((c&0x60)<<3)+c1+1);}
+    else if(c<0xc0){const c1=b[p++],c2=b[p++];lits(c1>>6);copy((c&0x3f)+4,((c1&0x3f)<<8)+c2+1);}
+    else if(c<0xe0){const c1=b[p++],c2=b[p++],c3=b[p++];lits(c&3);copy(((c&0x0c)<<6)+c3+5,((c&0x10)<<12)+(c1<<8)+c2+1);}
+    else if(c<0xfc){lits(((c&0x1f)<<2)+4);}
+    else{lits(c&3);break;}
+  }
+  if(q!==size) throw new Error('refpack 크기 불일치 '+q+' / '+size);
+  return out;
+}
+function fshData(raw){return(raw[0]&0xfe)===0x10&&raw[1]===0xfb?refdec(raw):raw}
+function dec16(d,o,w,h,mode){
+  const out=new Uint8ClampedArray(w*h*4);
+  for(let i=0;i<w*h;i++){
+    const v=d[o+2*i]|(d[o+2*i+1]<<8);let r,g,b,a=255;
+    if(mode==='565'){r=((v>>11)&31)*255/31;g=((v>>5)&63)*255/63;b=(v&31)*255/31;}
+    else{a=((v>>15)&1)*255;r=((v>>10)&31)*255/31;g=((v>>5)&31)*255/31;b=(v&31)*255/31;}
+    out[i*4]=r;out[i*4+1]=g;out[i*4+2]=b;out[i*4+3]=a;
+  }
+  return out;
+}
+const FORMAT={0x60:'DXT1',0x61:'DXT3',0x78:'RGB565',0x7e:'16비트(추정)',0x7d:'32비트'};
+function decodeTex(fsh,e){
+  const o=e.off+32;
+  if(e.w<1||e.h<1||e.w>8192||e.h>8192) return null;
+  try{
+    if(e.code===0x60) return decDXT(fsh,o,e.w,e.h,1);
+    if(e.code===0x61) return decDXT(fsh,o,e.w,e.h,3);
+    if(e.code===0x78) return dec16(fsh,o,e.w,e.h,'565');
+    if(e.code===0x7e) return dec16(fsh,o,e.w,e.h,'1555');
+    if(e.code===0x7d){const out=new Uint8ClampedArray(e.w*e.h*4);for(let i=0;i<e.w*e.h;i++){out[i*4]=fsh[o+i*4+2];out[i*4+1]=fsh[o+i*4+1];out[i*4+2]=fsh[o+i*4];out[i*4+3]=fsh[o+i*4+3];}return out;}
+  }catch(err){}
+  return null;
+}
+
+const $=id=>document.getElementById(id);
+function fnv(d){let h=0x811c9dc5;for(let i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+function parseViv(d){
+  if(ascii(d,0,4)!=='BIGF')throw new Error('BIGF(viv) 파일이 아닙니다');
+  const n=u32be(d,8),hs=u32be(d,12);let p=16;const ents=[];
+  for(let i=0;i<n;i++){const off=u32be(d,p),sz=u32be(d,p+4);let z=p+8;while(d[z]!==0)z++;
+    if(off+sz>d.length)throw new Error('항목 범위 오류');
+    ents.push({name:ascii(d,p+8,z),raw:d.slice(off,off+sz)});p=z+1}
+  return{ents,tail:d.slice(p,hs)};
+}
+/* 게임 원본(pgym1/5/6/7)과 같은 배치: 128바이트 정렬, 'L234' 꼬리, 크기 필드는 LE */
+function buildViv(ents,tail,al){
+  tail=tail||Uint8Array.of(0x4c,0x32,0x33,0x34,0,0,0,1);al=al||128;
+  let dirend=16;for(const e of ents)dirend+=8+e.name.length+1;
+  const hs=dirend+tail.length;let pos=Math.ceil(hs/al)*al;const offs=[];
+  for(const e of ents){offs.push(pos);pos=Math.ceil((pos+e.raw.length)/al)*al}
+  const total=offs[offs.length-1]+ents[ents.length-1].raw.length;
+  const out=new Uint8Array(total),dv=new DataView(out.buffer);
+  out.set([0x42,0x49,0x47,0x46]);dv.setUint32(4,total,true);dv.setUint32(8,ents.length);dv.setUint32(12,hs);
+  let p=16;ents.forEach((e,i)=>{dv.setUint32(p,offs[i]);dv.setUint32(p+4,e.raw.length);for(let k=0;k<e.name.length;k++)out[p+8+k]=e.name.charCodeAt(k);p+=8+e.name.length;out[p++]=0});
+  out.set(tail,p);ents.forEach((e,i)=>out.set(e.raw,offs[i]));return out;
+}
+function dec16(d,o,w,h,mode){const out=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++){const v=d[o+2*i]|(d[o+2*i+1]<<8);let r,g,b,a=255;
+  if(mode==='565'){r=((v>>11)&31)*255/31;g=((v>>5)&63)*255/63;b=(v&31)*255/31}else{a=((v>>15)&1)*255;r=((v>>10)&31)*255/31;g=((v>>5)&31)*255/31;b=(v&31)*255/31}
+  out[i*4]=r;out[i*4+1]=g;out[i*4+2]=b;out[i*4+3]=a}return out}
+function decodeTex(fsh,e){const o=e.off+32;if(e.w<1||e.h<1||e.w>8192||e.h>8192)return null;
+  try{if(e.code===0x60)return decDXT(fsh,o,e.w,e.h,1);if(e.code===0x61)return decDXT(fsh,o,e.w,e.h,3);
+  if(e.code===0x78)return dec16(fsh,o,e.w,e.h,'565');if(e.code===0x7e)return dec16(fsh,o,e.w,e.h,'1555');
+  if(e.code===0x7d){const out=new Uint8ClampedArray(e.w*e.h*4);for(let i=0;i<e.w*e.h;i++){out[i*4]=fsh[o+i*4+2];out[i*4+1]=fsh[o+i*4+1];out[i*4+2]=fsh[o+i*4];out[i*4+3]=fsh[o+i*4+3]}return out}}catch(err){}return null}
+let SRC=[],NAMES=[],PICK={},SEL=null,TAIL=null;
+const grpOf=n=>{const m=n.match(/^(pgym[a-z]+)/);return m?m[1]:(/^(pgym_)/.test(n)?'pgym_':'기타')};
+$('fl').onchange=async e=>{
+  SRC=[];const seen=new Map();let dup=0;
+  for(const f of e.target.files){
+    try{const d=new Uint8Array(await f.arrayBuffer()),h=fnv(d),pv=parseViv(d);
+      if(seen.has(h)){seen.get(h).files.push(f.name);dup++;continue}
+      const s={id:SRC.length,label:'',files:[f.name],ents:new Map(pv.ents.map(x=>[x.name,x.raw])),order:pv.ents.map(x=>x.name),tail:pv.tail,
+        std:(()=>{try{const b=buildViv(pv.ents,pv.tail);return b.length===d.length&&b.every((v,i)=>v===d[i])}catch(_){return false}})()};
+      seen.set(h,s);SRC.push(s)}catch(err){$('fst').textContent=f.name+': '+err.message;return}}
+  SRC.forEach((s,i)=>s.label=String.fromCharCode(65+i)+' ('+s.files.join(', ')+')');
+  $('fst').textContent=SRC.length+'종류 불러옴'+(dup?' (같은 내용 '+dup+'개는 묶음)':'');
+  if(!SRC.length)return;
+  const set=new Set();SRC.forEach(s=>s.order.forEach(n=>set.add(n)));
+  NAMES=[...set].sort((a,b)=>grpOf(a).localeCompare(grpOf(b))||a.localeCompare(b));
+  TAIL=SRC.find(s=>s.std)?.tail||null;
+  $('base').innerHTML=SRC.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('');
+  setAll(0);$('c2').style.display=$('c4').style.display='';render()};
+function setAll(i){PICK={};for(const n of NAMES)PICK[n]=SRC[i].ents.has(n)?i:-1}
+$('base').onchange=()=>{setAll(+$('base').value);render()};
+function render(){
+  const bi=+$('base').value,gs=[...new Set(NAMES.map(grpOf))];
+  $('grp').innerHTML=gs.map(g=>'<label class="m">'+g+' 묶음 <select data-g="'+g+'"><option value="">-</option>'+SRC.map(s=>'<option value="'+s.id+'">'+String.fromCharCode(65+s.id)+'</option>').join('')+'</select></label>').join(' ');
+  $('grp').querySelectorAll('select').forEach(sel=>sel.onchange=()=>{if(sel.value==='')return;const i=+sel.value;for(const n of NAMES)if(grpOf(n)===sel.dataset.g&&SRC[i].ents.has(n))PICK[n]=i;render()});
+  let h='<tr><th>파일</th>'+SRC.map(s=>'<th>'+String.fromCharCode(65+s.id)+'</th>').join('')+'<th>사용할 viv</th></tr>';
+  for(const n of NAMES){
+    const chg=PICK[n]!==bi;
+    h+='<tr data-n="'+n+'" class="'+(SEL===n?'sel ':'')+(chg?'chg':'')+'"><td>'+n+'</td>'+SRC.map(s=>'<td class="num">'+(s.ents.has(n)?s.ents.get(n).length.toLocaleString():'—')+'</td>').join('')+
+      '<td><select data-n="'+n+'"><option value="-1"'+(PICK[n]===-1?' selected':'')+'>넣지 않음</option>'+SRC.filter(s=>s.ents.has(n)).map(s=>'<option value="'+s.id+'"'+(PICK[n]===s.id?' selected':'')+'>'+String.fromCharCode(65+s.id)+'</option>').join('')+'</select></td></tr>'}
+  $('tb').innerHTML=h;
+  $('tb').querySelectorAll('select').forEach(sel=>{sel.onclick=e=>e.stopPropagation();sel.onchange=()=>{PICK[sel.dataset.n]=+sel.value;render()}});
+  $('tb').querySelectorAll('tr[data-n]').forEach(tr=>tr.onclick=()=>{SEL=tr.dataset.n;render();preview()});
+  $('rep').innerHTML='<p class="m">'+SRC.map(s=>String.fromCharCode(65+s.id)+' = '+s.files.join(', ')+(s.std?'':' <span title="이 파일은 게임 원본과 다른 배치(다른 도구로 다시 묶은 파일)입니다">[배치 다름]</span>')).join('<br>')+'</p>';
+}
+function preview(){
+  if(!SEL)return;$('c3').style.display='';$('pvn').textContent=SEL;
+  $('pvs').innerHTML='';
+  for(const s of SRC){
+    const div=document.createElement('div');div.className='pv'+(PICK[SEL]===s.id?' use':'');
+    const raw=s.ents.get(SEL);
+    div.innerHTML='<b>'+String.fromCharCode(65+s.id)+'</b> '+(raw?raw.length.toLocaleString()+' B · '+fnv(raw):'없음');
+    if(raw&&SEL.endsWith('.fsh')){let f=null,rw=raw;try{rw=fshData(raw);f=parseFsh(rw)}catch(_){}
+      if(f){const tg=document.createElement('div');tg.className='tg';let shown=0;
+        for(const e of f.list){if(shown>=12)break;const px=decodeTex(rw,e);if(!px)continue;const c=document.createElement('canvas');c.width=e.w;c.height=e.h;c.title=e.name+' '+e.w+'×'+e.h;c.getContext('2d').putImageData(new ImageData(px,e.w,e.h),0,0);tg.appendChild(c);shown++}
+        div.appendChild(tg);const m=document.createElement('div');m.className='m';m.textContent='텍스처 '+f.list.length+'개'+(f.list.length>shown?' (앞 '+shown+'개 표시)':'');div.appendChild(m)}
+      else{const m=document.createElement('div');m.className='m';m.textContent='그림 목록을 읽지 못함';div.appendChild(m)}}
+    $('pvs').appendChild(div)}
+}
+$('sv').onclick=()=>{
+  const ents=[],bi=+$('base').value;
+  // 항목 순서: 기준 viv의 순서를 따르고, 기준에 없는 이름은 뒤에 붙임
+  const order=[...SRC[bi].order,...NAMES.filter(n=>!SRC[bi].ents.has(n))];  // 기준에 없는 이름은 고른 경우에만 뒤에 붙음
+  for(const n of order){const i=PICK[n];if(i>=0&&SRC[i].ents.has(n))ents.push({name:n,raw:SRC[i].ents.get(n)})}
+  const out=buildViv(ents,TAIL);
+  // 검증: 다시 읽어서 각 항목이 고른 viv의 것과 같은지
+  let ok=true;const re=parseViv(out);
+  if(re.ents.length!==ents.length)ok=false;
+  re.ents.forEach((e,i)=>{if(e.name!==ents[i].name||fnv(e.raw)!==fnv(ents[i].raw))ok=false});
+  const blob=new Blob([out],{type:'application/octet-stream'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='pgym_combined.viv';a.click();
+  window.__saved=out;
+  const diff=ents.filter(e=>PICK[e.name]!==bi).map(e=>e.name+' ← '+String.fromCharCode(65+PICK[e.name]));
+  $('rep').innerHTML='<p>'+(ok?'<span class="ok">다시 읽기 검증 통과</span>':'<span class="bad">검증 실패</span>')+' · '+ents.length+'개 항목 · '+out.length.toLocaleString()+' B</p><p class="m">기준 viv와 다르게 고른 파일: '+(diff.length?diff.join(', '):'없음')+'</p><p class="m">게임 안 동작은 확인되지 않았습니다.</p>'+$('rep').innerHTML;
+};
+</script></body></html>
