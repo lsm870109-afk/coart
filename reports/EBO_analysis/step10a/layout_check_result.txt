@@ -1,0 +1,8 @@
+pgym2.viv pgymcrt.ebo 어긋남 (False, True, True, True, True) t1크기 172 t2크기 132
+pgym3.viv pgymcrt.ebo 어긋남 (False, True, True, True, True) t1크기 172 t2크기 132
+pgym4.viv pgymbbd.ebo 어긋남 (False, True, True, True, True) t1크기 128 t2크기 24
+pgym4.viv pgymstd.ebo 어긋남 (False, True, True, True, True) t1크기 164 t2크기 36
+pgym6.viv pgymbbd_trans.ebo 어긋남 (True, True, True, True, False) t1크기 0 t2크기 0
+pgym6.viv pgymstd_lowref.ebo 어긋남 (True, True, True, True, False) t1크기 0 t2크기 0
+pgym6.viv pgymstd_highref.ebo 어긋남 (True, True, True, True, False) t1크기 0 t2크기 0
+검사한 EBO 64 개 / 배치 가정이 어긋난 것 7
