@@ -1,0 +1,11 @@
+PASS pgymstd: 모양 18, 삼각형 14,404 (파이썬 결과와 동일)
+PASS 재질 기록(점·삼각형 수)과 실제 일치
+PASS 객석 모양 #5·#13 이름 표시
+PASS 화면에 그림이 그려짐(픽셀 152047)
+PASS 행 클릭 → 모양 5 선택
+PASS 모두 숨김 → 그림 없음
+PASS pgymcrt: 모양 9, 삼각형 1,349
+PASS pgymbbd: 모양 3, 삼각형 953
+PASS 풀린 .ebo 단독 파일도 읽힘
+PASS 페이지 오류 없음 []
+ALL PASS
