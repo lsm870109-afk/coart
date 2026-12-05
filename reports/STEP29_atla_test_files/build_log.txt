@@ -20,3 +20,4 @@
   atlastd_trans.ebo        ← pgymstd_trans.ebo
   atlastd_vram.fsh         ← pgymstd_vram.fsh
 시험2 원본 유지 4개: ['atladorna.fsh', 'tnet.fsh', 'atlastd_flash.o', 'crowd3d.fsh']
+시험3: 시험2에서 atlastd_scriptorInfo.o 1개만 원본으로 되돌림

@@ -28,3 +28,7 @@ if __name__=='__main__':
     open(os.path.join(outd,'atla_test2_pgym2이름바꿈.viv'),'wb').write(build_atla(t2))
     print('시험2 교체 %d개:'%len(rep));[print('  %-24s ← %s'%r) for r in rep]
     print('시험2 원본 유지 %d개:'%len(keep),keep)
+    # 시험 3: 시험 2와 같되 atlastd_scriptorInfo.o만 원본(벤치·터널 표지 있음)으로 되돌림
+    t3=[(n,O[n]) if n=='atlastd_scriptorInfo.o' else (n,b) for n,b in t2]
+    open(os.path.join(outd,'atla_test3_시험2_scriptorInfo원본.viv'),'wb').write(build_atla(t3))
+    print('시험3: 시험2에서 atlastd_scriptorInfo.o 1개만 원본으로 되돌림')
