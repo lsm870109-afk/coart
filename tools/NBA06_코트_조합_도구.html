@@ -41,7 +41,7 @@ td.pk{cursor:pointer;text-align:right;font-variant-numeric:tabular-nums}td.pk.on
 <div class="card" id="c5" style="display:none"><h2>조합 점검 · 모델 미리보기</h2>
 <div id="chk"></div>
 <div class="row"><label class="m"><input type="checkbox" id="hs" checked> 미리보기에서 하늘·바깥 껍질 모양 숨기기</label><button class="sec" id="mv">지금 조합의 모델 보기 (경기장+코트+백보드)</button><span class="m">드래그=회전, 휠=확대/축소. 읽기 전용 미리보기입니다.</span></div>
-<div class="row" id="cm" style="display:none"><span class="m">색칠:</span><label class="m"><input type="radio" name="cmode" value="src" checked> 출처 viv별 (A·B·C·D)</label><label class="m"><input type="radio" name="cmode" value="mat"> 재질별(이전 방식)</label><label class="m"><input type="checkbox" id="cmiss" checked> 텍스처 이름을 못 찾은 모양은 빨강</label></div>
+<div class="row" id="cm" style="display:none"><span class="m">색칠:</span><label class="m"><input type="radio" name="cmode" value="src" checked> 출처 viv별 (A·B·C·D)</label><label class="m"><input type="radio" name="cmode" value="mat"> 재질별(이전 방식)</label><label class="m"><input type="checkbox" id="wf"> 와이어프레임(선만, 반투명 면)</label><label class="m"><input type="checkbox" id="cmiss" checked> 텍스처 이름을 못 찾은 모양은 빨강</label></div>
 <div id="lg" class="m" style="margin:4px 0"></div>
 <canvas id="mc" width="900" height="460" style="display:none;width:100%;height:460px;border:1px solid var(--bd);border-radius:8px;background:var(--chk);touch-action:none"></canvas>
 <div id="sl" style="display:none;margin-top:8px"></div></div>
@@ -207,7 +207,7 @@ function eboShapes(si,name){const k=si+'|'+name;if(EBC.has(k))return EBC.get(k);
   EBC.set(k,r);return r}
 function markShell(sh){const ex=sh.map(x=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}return Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])});
   const so=[...ex].sort((a,b)=>b-a);sh.forEach((x,i)=>{x.shell=/sky|cld|cloud/i.test(x.mat)||(so.length>1&&ex[i]===so[0]&&so[0]>2.5*so[1])})}
-const HS=()=>$('hs')&&$('hs').checked;
+const HS=()=>$('hs')&&$('hs').checked,WF=()=>$('wf')&&$('wf').checked;
 function hue(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h%360}
 function bbox(sh,all){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const x of sh){if(!x.tri.length||(!all&&((HS()&&x.shell)||x.hid)))continue;for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}}return mn[0]>mx[0]?null:{mn,mx}}
 function drawShapes(cv,groups,combo){ // groups: [{sh,...}] 여러 EBO를 같은 화면에 겹쳐 그림
@@ -219,7 +219,7 @@ function drawShapes(cv,groups,combo){ // groups: [{sh,...}] 여러 EBO를 같은
   for(const sh of groups)for(const x of sh){if(HS()&&x.shell)continue;if(combo&&x.hid)continue;const P=new Float32Array(x.n*3);for(let i=0;i<x.n;i++){let X=x.pos[i*3]-c[0],Y=x.pos[i*3+1]-c[1],Z=x.pos[i*3+2]-c[2];const x1=X*cy+Z*sy,z1=-X*sy+Z*cy,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp;P[i*3]=w/2+x1*sc;P[i*3+1]=h/2-y2*sc;P[i*3+2]=z2}
     for(let k=0;k<x.tri.length;k+=3){const a=x.tri[k]*3,b=x.tri[k+1]*3,d=x.tri[k+2]*3;T.push([(P[a+2]+P[b+2]+P[d+2])/3,P[a],P[a+1],P[b],P[b+1],P[d],P[d+1],combo?colOf(x):[x.col,60,58]])}}
   T.sort((p,q)=>p[0]-q[0]);g.lineWidth=.4*dp;
-  for(const t of T){g.beginPath();g.moveTo(t[1],t[2]);g.lineTo(t[3],t[4]);g.lineTo(t[5],t[6]);g.closePath();g.fillStyle=`hsl(${t[7][0]},${t[7][1]}%,${t[7][2]}%)`;g.fill();g.strokeStyle=`hsla(${t[7][0]},50%,30%,.3)`;g.stroke()}}
+  for(const t of T){g.beginPath();g.moveTo(t[1],t[2]);g.lineTo(t[3],t[4]);g.lineTo(t[5],t[6]);g.closePath();if(WF()){g.fillStyle=`hsla(${t[7][0]},${t[7][1]}%,${t[7][2]}%,.12)`;g.fill();g.lineWidth=Math.max(.8,.9*dp);g.strokeStyle=`hsla(${t[7][0]},${t[7][1]}%,${Math.min(t[7][2],45)}%,.95)`;g.stroke()}else{g.fillStyle=`hsl(${t[7][0]},${t[7][1]}%,${t[7][2]}%)`;g.fill();g.lineWidth=.4*dp;g.strokeStyle=`hsla(${t[7][0]},50%,30%,.3)`;g.stroke()}}}
 function redrawAll(){document.querySelectorAll('canvas.mini').forEach(cv=>{const k=cv.dataset.k.split('|');const sh=eboShapes(+k[0],k[1]);if(sh)drawShapes(cv,[sh])});const mc=$('mc');if(mc.style.display!=='none')comboDraw()}
 $('hs').onchange=()=>redrawAll();
 function bindRot(cv){let d=null;cv.onpointerdown=e=>{d=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
@@ -239,7 +239,7 @@ function buildList(G){const sig=GROUPS3.map(g=>PICK[g+'.ebo']).join(',')+'|'+HID
     h+='<tr><td><input type="checkbox" data-k="'+k+'"'+(HID.has(k)?' checked':'')+'></td><td>'+GN[x.grp]+'</td><td>'+x.i+'</td><td>'+x.mat+(x.shell?' <span class="m">(껍질)</span>':'')+'</td><td>'+L(x.src)+'</td><td>'+x.n+'</td><td>'+(x.tri.length/3)+'</td><td class="'+(x.miss?'bad':'ok')+'">'+(x.miss?'이름 못 찾음':'있음')+'</td></tr>'}
   $('sl').innerHTML=h+'</table>';
   $('sl').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{c.checked?HID.add(c.dataset.k):HID.delete(c.dataset.k);comboDraw()})}
-document.querySelectorAll('input[name=cmode],#cmiss').forEach(r=>r.onchange=()=>{if($('mc').style.display!=='none')comboDraw()});
+document.querySelectorAll('input[name=cmode],#cmiss').forEach(r=>r.onchange=()=>{if($('mc').style.display!=='none')comboDraw()});$('wf').onchange=()=>redrawAll();
 $('mv').onclick=()=>{const mc=$('mc');mc.style.display='';bindRot(mc);LSIG='';comboDraw()};
 function texNames(si,fn){const raw=SRC[si].ents.get(fn);if(!raw)return new Set();try{const f=parseFsh(fshData(raw));return new Set(f.list.map(e=>e.name.toLowerCase()))}catch(_){return new Set()}}
 function matNames(si,fn){const sh=eboShapes(si,fn);return sh?[...new Set(sh.map(x=>x.mat.toLowerCase()))]:[]}
