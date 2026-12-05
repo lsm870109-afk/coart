@@ -16,11 +16,11 @@
 - 백보드(pgymbbd): 묶음 BaseBackboard, 모양 3개: #0 tbbd_pGym(점 335), #1 rimtandya_ta_00(점 213), #2 stanchtandy_ta_00(점 414, 위치 범위 x −34~7.8로 큼 = 받침대로 추정).
 
 ## 추정
-- 경기장 재질 이름(`*_ta_00`)은 텍스처 이름과 직접 같지 않다. pgymstd.fsh에는 ball, garb, guidegrey, orim, rftr, wall, pgymstd_vram.fsh에는 balc, bana, banb, banc, base, bgls, blea, carpet, cei2, door, nett, ocld, owod, panl, scor, trla, walb, wcol, wcolCart, wind가 있음. `_ta_00`이 텍스처 어느 것과 연결되는지는 이름만으로는 모름(예: bleachers ↔ blea 같은 추정은 가능하나 미확인).
+- (8단계에서 정정) 경기장 재질 이름(`*_ta_00`)도 텍스처 이름과 같다. 위 5단계 처음에는 pgym2(B)의 텍스처 목록과만 비교해서 "직접 같지 않다"고 적었으나 틀렸다. pgym1(A) 자신의 텍스처 파일에는 pgymstd_vram.fsh에 pipes_ta_00·roof_ta_00·scaffold_ta_00·bleachers_ta_00·junk_ta_00·apronsurface_ta_00·centerwall_ta_00·leftwall_ta_00·rightwall_ta_00, pgymstd.fsh에 boardtandytwoa_ta_00·rimarmsa_ta_00·stanchtandy_ta_00가 있어 재질 이름 12개가 모두 텍스처로 존재한다(조합 도구 점검에서 12/12 확인).
 - 묶음 이름(roof/sideline/StadiumBase)은 렌더링 단위(그룹)로 보임.
 
 ## 모르는 것
-- 재질 이름 → 실제 그려지는 텍스처의 연결 방법(경기장). 텍스처를 바꿔서 어느 모양이 바뀌는지는 아직 시험하지 않음.
+- 재질 이름 = 텍스처 이름으로 연결되는 것은 이름 일치로 확인했지만, 텍스처를 바꿨을 때 게임에서 그 모양이 실제로 바뀌는지는 시험하지 않음.
 - 같은 재질 이름이 여러 모양에 있을 때(예: roof 3개) 각각 위치(어느 부분)인지는 3단계 위치 범위로만 짐작 가능.
 
 ## 실패한 시험

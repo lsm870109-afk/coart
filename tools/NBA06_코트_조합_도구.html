@@ -17,7 +17,7 @@ tr.sel{background:var(--chk)}tr.chg td:first-child{border-left:3px solid var(--a
 .pv{border:1px solid var(--bd);border-radius:8px;padding:6px;background:var(--chk);font-size:12px}
 .pv.use{outline:2px solid var(--ac)}.tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tg canvas{height:56px;max-width:100%;image-rendering:pixelated;border:1px solid var(--bd);background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/10px 10px}
-.ok{color:var(--ok)}.bad{color:var(--bad)}
+.mini{width:100%;height:170px;border:1px solid var(--bd);border-radius:6px;background:var(--chk);touch-action:none;cursor:grab;margin-top:4px}.wn{color:var(--warn)}.ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body><main>
 <h1>NBA06 코트 조합 도구</h1>
 <p class="sub">여러 개의 pgym viv(코트모음)를 불러와서, 안에 든 파일마다 "어느 viv의 것을 쓸지" 골라 새 viv로 저장합니다. 원본은 수정하지 않고 새 파일로만 저장합니다.</p>
@@ -29,6 +29,10 @@ tr.sel{background:var(--chk)}tr.chg td:first-child{border-left:3px solid var(--a
 <div class="row"><label>기준 viv(처음 값) <select id="base"></select></label><span id="grp"></span></div>
 <table id="tb"></table></div>
 <div class="card" id="c3" style="display:none"><h2>미리보기 · <span id="pvn"></span></h2><div class="pvs" id="pvs"></div></div>
+<div class="card" id="c5" style="display:none"><h2>조합 점검 · 모델 미리보기</h2>
+<div id="chk"></div>
+<div class="row"><button class="sec" id="mv">지금 조합의 모델 보기 (경기장+코트+백보드)</button><span class="m">드래그=회전, 휠=확대/축소. 읽기 전용 미리보기입니다.</span></div>
+<canvas id="mc" width="900" height="460" style="display:none;width:100%;height:460px;border:1px solid var(--bd);border-radius:8px;background:var(--chk);touch-action:none"></canvas></div>
 <div class="card" id="c4" style="display:none"><h2>3. 저장</h2>
 <div class="row"><button id="sv">조합한 viv 저장 (pgym_combined.viv)</button></div><div id="rep" class="m"></div></div>
 </main><script>
@@ -142,6 +146,94 @@ function decodeTex(fsh,e){const o=e.off+32;if(e.w<1||e.h<1||e.w>8192||e.h>8192)r
   if(e.code===0x78)return dec16(fsh,o,e.w,e.h,'565');if(e.code===0x7e)return dec16(fsh,o,e.w,e.h,'1555');
   if(e.code===0x7d){const out=new Uint8ClampedArray(e.w*e.h*4);for(let i=0;i<e.w*e.h;i++){out[i*4]=fsh[o+i*4+2];out[i*4+1]=fsh[o+i*4+1];out[i*4+2]=fsh[o+i*4];out[i*4+3]=fsh[o+i*4+3]}return out}}catch(err){}return null}
 let SRC=[],NAMES=[],PICK={},SEL=null,TAIL=null;
+const U32=(d,o)=>(d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]*16777216))>>>0;
+const U16=(d,o)=>d[o]|(d[o+1]<<8);
+const ascz=(d,a)=>{let s='',p=a;while(d[p]!==0&&p<d.length)s+=String.fromCharCode(d[p++]);return s};
+function parseEbo(u){
+ if(u[0]!==0x45||u[1]!==0x42||u[2]!==0x4f)throw new Error('EBO 파일이 아닙니다');
+ const chunksOff=U32(u,16),usdOff=U32(u,20),stringsOff=U32(u,32),nch=U16(u,36),nusd=U16(u,38),nstr=U16(u,44);
+ let pos=stringsOff+4;const S={};
+ for(let k=0;k<nstr;k++){const s=ascz(u,pos);S[pos-stringsOff]=s;const rl=s.length+1;pos+=rl+(rl&1)}
+ const usd=[];for(let k=0;k<nusd;k++)usd.push(S[U32(u,usdOff+k*4)]||'');
+ let cur=chunksOff;const ch=[];
+ for(let c=0;c<nch;c++){const tc=U16(u,cur+2),rt=U32(u,cur+4),ct=U32(u,cur+8),sz=U32(u,cur+16);if(sz<0x14||cur+sz>u.length)throw new Error('구역 크기 오류');
+  const toc=[];for(let t=0;t<tc;t++){const to=cur+rt+t*16,rd=(u[to+12]|(u[to+13]<<8)|(u[to+14]<<16)|(u[to+15]<<24));toc.push({type:usd[U16(u,to+2)],count:U32(u,to+4),off:to+rd})}
+  ch.push({off:cur,size:sz,ctype:ct,toc});cur+=sz}
+ return{S,ch}}
+function shapes(u,e){
+ const out=[];
+ e.ch.forEach((c,ci)=>{
+  if(c.ctype!==1||!c.toc.some(t=>t.type==='Material'))return;
+  const t=c.toc;let gname='?',mats=[];
+  for(let i=0;i<t.length;i++){
+   if(t[i].type==='Geometry'){gname=e.S[U32(u,t[i].off+0x10)]||'?'}
+   if(t[i].type==='Material'){let j=i+1;
+    for(let m=0;m<t[i].count;m++){const grp=[];while(j<t.length&&t[j].type!=='Material'){grp.push(t[j]);j++;if(grp[grp.length-1].type==='AssetName')break}
+     const pr=grp.find(x=>x.type==='i8'&&(x.count===8||x.count===24)),as=grp.find(x=>x.type==='AssetName');
+     mats.push({nv:pr?U32(u,pr.off):-1,nt:pr?U32(u,pr.off+4):-1,mat:as?(e.S[U32(u,as.off)]||'?'):'-'})}
+    i=j-1}}
+  const d=e.ch[ci+2];if(!d||d.ctype!==3)return;
+  const seq=[];for(let i=0;i<d.toc.length-1;i++){if(d.toc[i].type==='PCVertexBuffer')seq.push(['V',d.toc[i+1]]);else if(d.toc[i].type==='PCIndexBuffer')seq.push(['I',d.toc[i+1]])}
+  mats.forEach((m,k)=>{const a=seq[k*4],b=seq[k*4+1],c3=seq[k*4+2],ix=seq[k*4+3];if(!a||!ix||a[0]!=='V'||ix[0]!=='I')return;
+   const n=a[1].count/12,ni=ix[1].count/2;
+   const pos=new Float32Array(n*3);for(let q=0;q<n*3;q++){const o=a[1].off+q*4;pos[q]=new DataView(u.buffer,u.byteOffset+o,4).getFloat32(0,true)}
+   const idx=new Uint16Array(ni);for(let q=0;q<ni;q++)idx[q]=U16(u,ix[1].off+q*2);
+   out.push({group:gname,mat:m.mat,n,ni,pos,idx,okRec:(m.nv===n&&m.nt===ni-2)})})});
+ return out}
+function stripTris(s){const t=[];const idx=s.idx;for(let i=0;i+2<idx.length;i++){let a=idx[i],b=idx[i+1],c=idx[i+2];if(a>=s.n||b>=s.n||c>=s.n)continue;if(a===b||b===c||a===c)continue;if(i&1){const x=b;b=c;c=x}t.push(a,b,c)}return t}
+
+const EBC=new Map(),VW={yaw:-0.6,pit:0.5,zoom:1};
+function eboShapes(si,name){const k=si+'|'+name;if(EBC.has(k))return EBC.get(k);let r=null;
+  try{const raw=SRC[si].ents.get(name);if(raw){const u=fshData(raw);if(u[0]===0x45){const e=parseEbo(u);const sh=shapes(u,e);sh.forEach((x,i)=>{x.tri=stripTris(x);x.col=hue(x.mat);x.i=i});r=sh}}}catch(_){r=null}
+  EBC.set(k,r);return r}
+function hue(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h%360}
+function bbox(sh){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const x of sh){if(!x.tri.length)continue;for(let i=0;i<x.n;i++)for(let a=0;a<3;a++){const v=x.pos[i*3+a];if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}}return mn[0]>mx[0]?null:{mn,mx}}
+function drawShapes(cv,groups){ // groups: [{sh,...}] 여러 EBO를 같은 화면에 겹쳐 그림
+  const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1,w=Math.round(r.width*dp),h=Math.round(r.height*dp);if(!w||!h)return;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const g=cv.getContext('2d');g.clearRect(0,0,w,h);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],any=false;
+  for(const sh of groups){const b=bbox(sh);if(!b)continue;any=true;for(let a=0;a<3;a++){mn[a]=Math.min(mn[a],b.mn[a]);mx[a]=Math.max(mx[a],b.mx[a])}}
+  if(!any)return;const c=[0,1,2].map(a=>(mn[a]+mx[a])/2),R=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2||1;
+  const sc=Math.min(w,h)/2/R*0.92*VW.zoom,cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw),cp=Math.cos(VW.pit),sp=Math.sin(VW.pit);const T=[];
+  for(const sh of groups)for(const x of sh){const P=new Float32Array(x.n*3);for(let i=0;i<x.n;i++){let X=x.pos[i*3]-c[0],Y=x.pos[i*3+1]-c[1],Z=x.pos[i*3+2]-c[2];const x1=X*cy+Z*sy,z1=-X*sy+Z*cy,y2=Y*cp-z1*sp,z2=Y*sp+z1*cp;P[i*3]=w/2+x1*sc;P[i*3+1]=h/2-y2*sc;P[i*3+2]=z2}
+    for(let k=0;k<x.tri.length;k+=3){const a=x.tri[k]*3,b=x.tri[k+1]*3,d=x.tri[k+2]*3;T.push([(P[a+2]+P[b+2]+P[d+2])/3,P[a],P[a+1],P[b],P[b+1],P[d],P[d+1],x.col])}}
+  T.sort((p,q)=>p[0]-q[0]);g.lineWidth=.4*dp;
+  for(const t of T){g.beginPath();g.moveTo(t[1],t[2]);g.lineTo(t[3],t[4]);g.lineTo(t[5],t[6]);g.closePath();g.fillStyle=`hsl(${t[7]},60%,58%)`;g.fill();g.strokeStyle=`hsla(${t[7]},50%,30%,.3)`;g.stroke()}}
+function redrawAll(){document.querySelectorAll('canvas.mini').forEach(cv=>{const k=cv.dataset.k.split('|');const sh=eboShapes(+k[0],k[1]);if(sh)drawShapes(cv,[sh])});const mc=$('mc');if(mc.style.display!=='none')comboDraw()}
+function bindRot(cv){let d=null;cv.onpointerdown=e=>{d=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+  cv.onpointermove=e=>{if(!d)return;VW.yaw+=(e.clientX-d[0])*.008;VW.pit=Math.max(-1.55,Math.min(1.55,VW.pit+(e.clientY-d[1])*.008));d=[e.clientX,e.clientY];redrawAll()};
+  cv.onpointerup=()=>{d=null;cv.style.cursor='grab'};cv.onwheel=e=>{e.preventDefault();VW.zoom=Math.max(.3,Math.min(20,VW.zoom*(e.deltaY<0?1.15:1/1.15)));redrawAll()}}
+const GROUPS3=['pgymstd','pgymcrt','pgymbbd'];
+function comboShapes(){const o=[];for(const g of GROUPS3){const n=g+'.ebo',i=PICK[n];if(i>=0&&i!==undefined){const sh=eboShapes(i,n);if(sh)o.push(sh)}}return o}
+function comboDraw(){drawShapes($('mc'),comboShapes())}
+$('mv').onclick=()=>{const mc=$('mc');mc.style.display='';bindRot(mc);comboDraw()};
+function texNames(si,fn){const raw=SRC[si].ents.get(fn);if(!raw)return new Set();try{const f=parseFsh(fshData(raw));return new Set(f.list.map(e=>e.name.toLowerCase()))}catch(_){return new Set()}}
+function matNames(si,fn){const sh=eboShapes(si,fn);return sh?[...new Set(sh.map(x=>x.mat.toLowerCase()))]:[]}
+function found(ms,ts){return ms.filter(m=>ts.has(m)).length}
+function texFor(g,si){const t=new Set();for(const f of [g+'.fsh',g+'_vram.fsh'])for(const n of texNames(si,f))t.add(n);return t}
+function checks(){
+  const L=[];
+  for(const g of GROUPS3){
+    const mem=NAMES.filter(n=>n===g+'.ebo'||n.startsWith(g+'.')||n.startsWith(g+'_')).filter(n=>PICK[n]>=0);
+    const srcs=[...new Set(mem.map(n=>PICK[n]))];
+    if(srcs.length>1)L.push(['wn',g+' 묶음의 파일이 서로 다른 viv에서 섞임: '+srcs.map(i=>String.fromCharCode(65+i)).join(', ')+' — 모델(.ebo)과 텍스처(.fsh)는 같은 viv에서 가져오는 것이 안전해 보입니다(게임 확인 전).']);
+    const eb=PICK[g+'.ebo'];
+    if(eb>=0){const ms=matNames(eb,g+'.ebo');if(ms.length){
+      const own=found(ms,texFor(g,eb)),mix=found(ms,texFor(g,PICK[g+'.fsh']>=0?PICK[g+'.fsh']:eb)),vr=PICK[g+'_vram.fsh'];
+      let cur=found(ms,new Set([...texNames(PICK[g+'.fsh']>=0?PICK[g+'.fsh']:eb,g+'.fsh'),...(vr>=0?texNames(vr,g+'_vram.fsh'):[])]));
+      if(cur<own)L.push(['wn',g+'.ebo: 모델의 재질 이름 '+ms.length+'개 중 원래 짝(같은 viv)에서는 '+own+'개의 텍스처를 찾았는데 지금 조합에서는 '+cur+'개만 찾음 → 텍스처가 안 맞을 수 있음']);
+      else L.push(['ok',g+'.ebo: 재질 이름 '+ms.length+'개 중 '+cur+'개의 텍스처 이름이 조합에 있음'+(own===0?' (이 모델은 이름이 텍스처와 직접 같지 않아 이름 일치로는 판정 못 함)':'')])}}}
+  // 크기 점검: 경기장 범위 / 코트 범위 비율을 원래 짝과 비교
+  const si=PICK['pgymstd.ebo'],ci=PICK['pgymcrt.ebo'];
+  if(si>=0&&ci>=0){const a=eboShapes(si,'pgymstd.ebo'),b=eboShapes(ci,'pgymcrt.ebo'),a0=eboShapes(si,'pgymstd.ebo'),b0=eboShapes(si,'pgymcrt.ebo');
+    const bx=sh=>{const q=sh&&bbox(sh);return q?q.mx[0]-q.mn[0]:0};
+    if(si!==ci&&bx(a)&&bx(b)&&bx(b0)){const cur=bx(a)/bx(b),own=bx(a0)/bx(b0);const f=cur/own;
+      if(f>1.5||f<1/1.5)L.push(['wn','크기: 경기장 가로/코트 가로 = '+cur.toFixed(2)+' (경기장의 원래 짝 코트에서는 '+own.toFixed(2)+') → 크기 차이가 커서 어긋날 수 있음']);
+      else L.push(['ok','크기: 경기장/코트 가로 비율이 원래 짝과 비슷함('+cur.toFixed(2)+' vs '+own.toFixed(2)+')'])}}
+  const lr=NAMES.filter(n=>/lowref|highref/.test(n)).filter(n=>PICK[n]>=0).map(n=>PICK[n]);
+  if(new Set(lr).size>1&&PICK['pgymstd.ebo']>=0)L.push(['wn','반사용 모델(lowref/highref)이 서로 다른 viv에서 옴']);
+  return L}
+function renderChecks(){const L=checks();$('chk').innerHTML=L.length?'<ul style="margin:4px 0;padding-left:18px">'+L.map(x=>'<li class="'+x[0]+'">'+x[1]+'</li>').join('')+'</ul>':'<span class="m">점검할 항목이 없습니다.</span>';
+  $('c5').style.display=''}
 const grpOf=n=>{const m=n.match(/^(pgym[a-z]+)/);return m?m[1]:(/^(pgym_)/.test(n)?'pgym_':'기타')};
 $('fl').onchange=async e=>{
   SRC=[];const seen=new Map();let dup=0;
@@ -173,6 +265,7 @@ function render(){
   $('tb').innerHTML=h;
   $('tb').querySelectorAll('select').forEach(sel=>{sel.onclick=e=>e.stopPropagation();sel.onchange=()=>{PICK[sel.dataset.n]=+sel.value;render()}});
   $('tb').querySelectorAll('tr[data-n]').forEach(tr=>tr.onclick=()=>{SEL=tr.dataset.n;render();preview()});
+  renderChecks();
   $('rep').innerHTML='<p class="m">'+SRC.map(s=>String.fromCharCode(65+s.id)+' = '+s.files.join(', ')+(s.std?'':' <span title="이 파일은 게임 원본과 다른 배치(다른 도구로 다시 묶은 파일)입니다">[배치 다름]</span>')).join('<br>')+'</p>';
 }
 function preview(){
@@ -187,7 +280,11 @@ function preview(){
         for(const e of f.list){if(shown>=12)break;const px=decodeTex(rw,e);if(!px)continue;const c=document.createElement('canvas');c.width=e.w;c.height=e.h;c.title=e.name+' '+e.w+'×'+e.h;c.getContext('2d').putImageData(new ImageData(px,e.w,e.h),0,0);tg.appendChild(c);shown++}
         div.appendChild(tg);const m=document.createElement('div');m.className='m';m.textContent='텍스처 '+f.list.length+'개'+(f.list.length>shown?' (앞 '+shown+'개 표시)':'');div.appendChild(m)}
       else{const m=document.createElement('div');m.className='m';m.textContent='그림 목록을 읽지 못함';div.appendChild(m)}}
+    if(raw&&SEL.endsWith('.ebo')){const sh=eboShapes(s.id,SEL);const m=document.createElement('div');m.className='m';
+      if(sh){const cv=document.createElement('canvas');cv.className='mini';cv.dataset.k=s.id+'|'+SEL;div.appendChild(cv);bindRot(cv);m.textContent='모양 '+sh.length+'개 · 삼각형 '+sh.reduce((a,x)=>a+x.tri.length/3,0).toLocaleString()+'개';}
+      else m.textContent='모양을 읽지 못함(다른 점 형식)';div.appendChild(m)}
     $('pvs').appendChild(div)}
+  redrawAll();
 }
 $('sv').onclick=()=>{
   const ents=[],bi=+$('base').value;

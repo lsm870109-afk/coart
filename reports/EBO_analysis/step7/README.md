@@ -9,7 +9,7 @@
 | pgymbbd (백보드) | 3 / 953 | 10 / 1,060 | 12 / 1,320 | 6 / 667 |
 | pgymstd_trans | 2 / 1,056 | 6 / 1,030 | 3 / 536 | 11 / 888 |
 - 같은 이름의 파일인데 모양 수·크기가 변형마다 크게 다르다. 특히 D의 경기장은 위치 범위가 가로 약 1,300, 높이 약 470으로 A의 약 10배 → 같은 단위(피트)에서 건물 크기가 다르거나 단위가 다른 모델로 보임.
-- 재질 이름 규칙이 다르다. A의 경기장 재질은 `이름_ta_00`(scaffold_ta_00 등)인데, B·C·D는 텍스처 이름과 같은 짧은 이름(blea, base, wcol, balc, rftr, cei2, ocld, owod …)이다. B·C의 경기장 재질 이름은 pgymstd_vram.fsh의 텍스처 이름(blea, base, wcol, cei2 …)과 겹친다.
+- 재질 이름 규칙이 다르다. A의 경기장 재질은 `이름_ta_00`(scaffold_ta_00 등), B·C·D는 짧은 이름(blea, base, wcol, balc, rftr, cei2, ocld, owod …)이다. 어느 변형이든 재질 이름은 자기 viv의 텍스처 이름과 같다(A: pgymstd.fsh·vram에 ta_00 이름 12개 모두 있음, B·C: blea·base·wcol 등이 vram에 있음). (8단계에서 확인·정정)
 - 코트: A는 바닥 owod + 우드라인(olio/olip/olir)만 있다. B·C에는 로고 모양(aaabprimarylogoShape/tlga, aalogo1Shape/tend·tnba 등)이 들어 있어 코트 중앙 로고를 별도 모양으로 가진다. D는 바닥이 ddcourtfloor1Shape(owod/opvd/opve), 스커트 eecourtskirt2Shape로 이름 체계가 다르다.
 - 백보드: B·C는 tbbd, time(시계), tnum(숫자), shot, slit, orim 등 전광판 요소가 모양으로 분리돼 있고 C에는 LED(ledl)·ocam이 더 있음. A·D는 단순한 구성.
 - pgym6(D)의 pgymstd_lowref/highref.ebo는 43바이트(풀면 100바이트)로 사실상 비어 있음.
@@ -17,7 +17,7 @@
 
 ## 추정
 - B·C·D의 경기장 모양 개수가 A보다 많은 것(26/26/72)은 부품이 더 잘게 나뉘었기 때문으로 보임(재질 목록 길이와 일치).
-- B·C·D는 EBO 재질 이름이 곧 텍스처 이름이라, 서로 다른 변형의 EBO와 텍스처(fsh)를 섞으면 텍스처를 못 찾을 가능성이 높음. 조합 도구의 "묶음 단위 선택"이 맞는 방향이지만 게임 시험은 못 함.
+- 모든 변형에서 EBO 재질 이름이 곧 텍스처 이름이라, 서로 다른 변형의 EBO와 텍스처(fsh)를 섞으면 텍스처를 못 찾을 가능성이 높음(8단계 점검에서 모델 B+텍스처 A로 0/21 확인). 조합 도구의 "묶음 단위 선택"이 맞는 방향이지만 게임 시험은 못 함.
 - 위치 범위가 크게 다른 D(건물 약 10배)는 크기 단위나 배치가 달라 다른 변형과 섞으면 어긋날 가능성이 높음.
 
 ## 모르는 것
