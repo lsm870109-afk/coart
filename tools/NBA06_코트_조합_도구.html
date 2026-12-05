@@ -271,7 +271,7 @@ function renderChecks(){const L=checks();$('chk').innerHTML=L.length?'<ul style=
   $('c5').style.display=''}
 const grpOf=n=>{const m=n.match(/^(pgym[a-z]+)/);return m?m[1]:(/^(pgym_)/.test(n)?'pgym_':'기타')};
 $('fl').onchange=async e=>{
-  SRC=[];const seen=new Map();let dup=0;
+  SRC=[];EBC.clear();HID.clear();LSIG='';SEL=null;$('mc').style.display='none';$('sl').style.display=$('cm').style.display='none';const seen=new Map();let dup=0;
   for(const f of e.target.files){
     try{const d=new Uint8Array(await f.arrayBuffer()),h=fnv(d),pv=parseViv(d);
       if(seen.has(h)){seen.get(h).files.push(f.name);dup++;continue}
@@ -292,7 +292,7 @@ const L=i=>String.fromCharCode(65+i),baseIdx=()=>{const i=PICK['pgymstd.ebo'];re
 function applyGroup(g,i){GP[g]=i;for(const n of grpFiles(g))PICK[n]=SRC[i].ents.has(n)?i:-1}
 function setAll(i){PICK={};for(const g of GROUPS3)applyGroup(g,i);for(const n of indepNames())PICK[n]=SRC[i].ents.has(n)?i:-1}
 function rows(names){
-  let h='<tr><th>파일</th>'+SRC.map(s=>'<th style="text-align:right">'+L(s.id)+'</th>').join('')+'<th>안 넣기</th></tr>';
+  let h='<tr><th>파일</th>'+SRC.map(s=>'<th style="text-align:right">'+L(s.id)+'</th>').join('')+'<th title="'+(TG()?'대상 경기장의 원본 파일을 그대로 둠':'viv에 넣지 않음')+'">'+(TG()?'원본 유지':'넣지 않음')+'</th></tr>';
   for(const n of names){h+='<tr data-n="'+n+'" class="'+(SEL===n?'sel':'')+'"><td class="nm" data-n="'+n+'">'+n+'</td>'+
     SRC.map(s=>s.ents.has(n)?'<td class="pk'+(PICK[n]===s.id?' on':'')+'" data-n="'+n+'" data-s="'+s.id+'">'+s.ents.get(n).length.toLocaleString()+'</td>':'<td class="pk na">—</td>').join('')+
     '<td class="pk'+(PICK[n]===-1?' on':'')+'" data-n="'+n+'" data-s="-1" style="text-align:center">'+(PICK[n]===-1?'●':'')+'</td></tr>'}
@@ -335,8 +335,8 @@ function preview(){
   redrawAll();
 }
 let TGT=null;
-const smode=()=>document.querySelector('input[name=sm]:checked').value;
-document.querySelectorAll('input[name=sm]').forEach(r=>r.onchange=()=>{$('tg').style.display=smode()==='tgt'?'':'none'});
+const smode=()=>document.querySelector('input[name=sm]:checked').value;const TG=()=>smode()==='tgt';
+document.querySelectorAll('input[name=sm]').forEach(r=>r.onchange=()=>{$('tg').style.display=smode()==='tgt'?'':'none';if(SRC.length)render()});
 $('tf').onchange=async e=>{TGT=null;const f=e.target.files[0];if(!f)return;
   try{const d=new Uint8Array(await f.arrayBuffer()),pv=parseViv(d);let al=0;
     for(const a of [128,64,32,16]){try{const b=buildViv(pv.ents,pv.tail,a);if(b.length===d.length&&b.every((v,k)=>v===d[k])){al=a;break}}catch(_){}}
