@@ -16,7 +16,7 @@
 - 백보드(pgymbbd): 묶음 BaseBackboard, 모양 3개: #0 tbbd_pGym(점 335), #1 rimtandya_ta_00(점 213), #2 stanchtandy_ta_00(점 414, 위치 범위 x −34~7.8로 큼 = 받침대로 추정).
 
 ## 추정
-- (8단계에서 정정) 경기장 재질 이름(`*_ta_00`)도 텍스처 이름과 같다. 위 5단계 처음에는 pgym2(B)의 텍스처 목록과만 비교해서 "직접 같지 않다"고 적었으나 틀렸다. pgym1(A) 자신의 텍스처 파일에는 pgymstd_vram.fsh에 pipes_ta_00·roof_ta_00·scaffold_ta_00·bleachers_ta_00·junk_ta_00·apronsurface_ta_00·centerwall_ta_00·leftwall_ta_00·rightwall_ta_00, pgymstd.fsh에 boardtandytwoa_ta_00·rimarmsa_ta_00·stanchtandy_ta_00가 있어 재질 이름 12개가 모두 텍스처로 존재한다(조합 도구 점검에서 12/12 확인).
+- (8단계에서 정정) 경기장 재질 이름(`*_ta_00`)도 텍스처 이름과 같다. 위 5단계 처음에는 pgym2(B)의 텍스처 목록과만 비교해서 "직접 같지 않다"고 적었으나 틀렸다. pgym1(A) 자신의 텍스처 파일에는 pgymstd_vram.fsh에 pipes_ta_00·roof_ta_00·scaffold_ta_00·bleachers_ta_00·junk_ta_00·apronsurface_ta_00·centerwall_ta_00·leftwall_ta_00·rightwall_ta_00, pgymstd.fsh에 boardtandytwoa_ta_00·rimarmsa_ta_00·stanchtandy_ta_00가 있어 재질 이름 12개가 모두 텍스처로 존재한다(조합 도구 점검에서 12/12 확인). 다른 변형도 경기장·백보드는 100%이나 코트는 B 8/13, C 2/13만 발견되어 "모든 경우에 이름 일치"는 아니다.
 - 묶음 이름(roof/sideline/StadiumBase)은 렌더링 단위(그룹)로 보임.
 
 ## 모르는 것

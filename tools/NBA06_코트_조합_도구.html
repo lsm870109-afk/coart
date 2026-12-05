@@ -17,21 +17,30 @@ tr.sel{background:var(--chk)}tr.chg td:first-child{border-left:3px solid var(--a
 .pv{border:1px solid var(--bd);border-radius:8px;padding:6px;background:var(--chk);font-size:12px}
 .pv.use{outline:2px solid var(--ac)}.tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tg canvas{height:56px;max-width:100%;image-rendering:pixelated;border:1px solid var(--bd);background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/10px 10px}
-.mini{width:100%;height:170px;border:1px solid var(--bd);border-radius:6px;background:var(--chk);touch-action:none;cursor:grab;margin-top:4px}.wn{color:var(--warn)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.mini{width:100%;height:170px;border:1px solid var(--bd);border-radius:6px;background:var(--chk);touch-action:none;cursor:grab;margin-top:4px}.wn{color:var(--warn)}.gcard{border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0}.gh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600}
+.gbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.gb{background:var(--chk);color:var(--fg);border:2px solid var(--bd);border-radius:9px;padding:8px 12px;min-width:150px;text-align:left;line-height:1.35}
+.gb.on{border-color:var(--ac);background:var(--ac);color:#fff}.gb small{display:block;opacity:.8;font-weight:400}.gb:disabled{opacity:.4;cursor:not-allowed}
+td.pk{cursor:pointer;text-align:right;font-variant-numeric:tabular-nums}td.pk.on{background:var(--ac);color:#fff}td.pk.na{color:var(--mut);cursor:not-allowed;text-align:center}td.nm{cursor:pointer}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
 </style></head><body><main>
 <h1>NBA06 코트 조합 도구</h1>
-<p class="sub">여러 개의 pgym viv(코트모음)를 불러와서, 안에 든 파일마다 "어느 viv의 것을 쓸지" 골라 새 viv로 저장합니다. 원본은 수정하지 않고 새 파일로만 저장합니다.</p>
-<div class="warn">게임 안에서 조합이 정상으로 읽히는지는 아직 확인되지 않았습니다. 저장 전에 원본 pgym.viv를 꼭 백업하세요. 모델(.ebo)과 텍스처(.fsh)를 서로 다른 viv에서 섞으면 맞지 않을 수 있어서, 같은 이름 묶음(pgymstd, pgymcrt, pgymbbd)은 한꺼번에 고르는 단추를 두었습니다.</div>
+<p class="sub">여러 개의 pgym viv(코트모음)를 불러와서, 경기장·코트·백보드 덩어리마다 "어느 viv의 것을 쓸지" 눌러 고르고 새 viv로 저장합니다. 원본은 수정하지 않고 새 파일로만 저장합니다.</p>
+<div class="warn">게임 안에서 조합이 정상으로 읽히는지는 아직 확인되지 않았습니다. 저장 전에 원본 pgym.viv를 꼭 백업하세요. 모델(.ebo)과 텍스처(.fsh)를 서로 다른 viv에서 섞으면 맞지 않을 수 있어서, 경기장·코트·백보드는 각각 한 덩어리로 하나의 viv만 고르게 했습니다(고급 체크로 풀 수 있음).</div>
 <div class="card"><h2>1. viv 불러오기</h2>
 <div class="row"><input type="file" id="fl" multiple accept=".viv"> <span class="m" id="fst"></span></div>
 <div class="m">기준 viv에 없는 파일(예: 카메라 플래시 .o)은 처음에는 "넣지 않음"이며, 골라야 들어갑니다. 여러 개를 한 번에 선택할 수 있습니다. 내용이 완전히 같은 파일은 하나로 묶어 보여 줍니다.</div></div>
-<div class="card" id="c2" style="display:none"><h2>2. 어디 것을 쓸지 고르기</h2>
-<div class="row"><label>기준 viv(처음 값) <select id="base"></select></label><span id="grp"></span> <label class="m"><input type="checkbox" id="hs" checked> 미리보기에서 하늘·바깥 껍질 모양 숨기기</label></div>
-<table id="tb"></table></div>
+<div class="card" id="c2" style="display:none"><h2>2. 고르기</h2>
+<div class="m" id="leg"></div>
+<div class="row"><span class="m">처음 채우기 — 전부 이 viv로:</span><span id="allb"></span></div>
+<div id="gc"></div>
+<h3 style="font-size:14px;margin:12px 0 4px">따로 고르는 파일 <span class="m">(관중 위치·조명 번짐·카메라 플래시·벤치, 경기장 조명 맵 등)</span></h3>
+<table id="tb"></table>
+<label class="m" style="display:block;margin-top:10px"><input type="checkbox" id="adv"> 고급: 묶음 풀기 — 묶음 안의 파일을 하나씩 직접 고릅니다(모델과 텍스처가 섞이면 맞지 않을 수 있음)</label>
+<table id="tb2" style="display:none;margin-top:6px"></table></div>
 <div class="card" id="c3" style="display:none"><h2>미리보기 · <span id="pvn"></span></h2><div class="pvs" id="pvs"></div></div>
 <div class="card" id="c5" style="display:none"><h2>조합 점검 · 모델 미리보기</h2>
 <div id="chk"></div>
-<div class="row"><button class="sec" id="mv">지금 조합의 모델 보기 (경기장+코트+백보드)</button><span class="m">드래그=회전, 휠=확대/축소. 읽기 전용 미리보기입니다.</span></div>
+<div class="row"><label class="m"><input type="checkbox" id="hs" checked> 미리보기에서 하늘·바깥 껍질 모양 숨기기</label><button class="sec" id="mv">지금 조합의 모델 보기 (경기장+코트+백보드)</button><span class="m">드래그=회전, 휠=확대/축소. 읽기 전용 미리보기입니다.</span></div>
 <canvas id="mc" width="900" height="460" style="display:none;width:100%;height:460px;border:1px solid var(--bd);border-radius:8px;background:var(--chk);touch-action:none"></canvas></div>
 <div class="card" id="c4" style="display:none"><h2>3. 저장</h2>
 <div class="row"><button id="sv">조합한 viv 저장 (pgym_combined.viv)</button></div><div id="rep" class="m"></div></div>
@@ -217,7 +226,7 @@ function texFor(g,si){const t=new Set();for(const f of [g+'.fsh',g+'_vram.fsh'])
 function checks(){
   const L=[];
   for(const g of GROUPS3){
-    const mem=NAMES.filter(n=>n===g+'.ebo'||n.startsWith(g+'.')||n.startsWith(g+'_')).filter(n=>PICK[n]>=0);
+    const mem=grpFiles(g).filter(n=>PICK[n]>=0);
     const srcs=[...new Set(mem.map(n=>PICK[n]))];
     if(srcs.length>1)L.push(['wn',g+' 묶음의 파일이 서로 다른 viv에서 섞임: '+srcs.map(i=>String.fromCharCode(65+i)).join(', ')+' — 모델(.ebo)과 텍스처(.fsh)는 같은 viv에서 가져오는 것이 안전해 보입니다(게임 확인 전).']);
     const eb=PICK[g+'.ebo'];
@@ -253,24 +262,37 @@ $('fl').onchange=async e=>{
   const set=new Set();SRC.forEach(s=>s.order.forEach(n=>set.add(n)));
   NAMES=[...set].sort((a,b)=>grpOf(a).localeCompare(grpOf(b))||a.localeCompare(b));
   TAIL=SRC.find(s=>s.std)?.tail||null;
-  $('base').innerHTML=SRC.map(s=>'<option value="'+s.id+'">'+s.label+'</option>').join('');
   setAll(0);$('c2').style.display=$('c4').style.display='';render()};
-function setAll(i){PICK={};for(const n of NAMES)PICK[n]=SRC[i].ents.has(n)?i:-1}
-$('base').onchange=()=>{setAll(+$('base').value);render()};
+const GN={pgymstd:'경기장',pgymcrt:'코트',pgymbbd:'백보드'},GP={};
+const isMember=(n,g)=>n.startsWith(g)&&!/^pgymstd_.*\.o$/.test(n);
+const grpFiles=g=>NAMES.filter(n=>isMember(n,g)),indepNames=()=>NAMES.filter(n=>!GROUPS3.some(g=>isMember(n,g)));
+const L=i=>String.fromCharCode(65+i),baseIdx=()=>{const i=PICK['pgymstd.ebo'];return i>=0?i:0};
+function applyGroup(g,i){GP[g]=i;for(const n of grpFiles(g))PICK[n]=SRC[i].ents.has(n)?i:-1}
+function setAll(i){PICK={};for(const g of GROUPS3)applyGroup(g,i);for(const n of indepNames())PICK[n]=SRC[i].ents.has(n)?i:-1}
+function rows(names){
+  let h='<tr><th>파일</th>'+SRC.map(s=>'<th style="text-align:right">'+L(s.id)+'</th>').join('')+'<th>안 넣기</th></tr>';
+  for(const n of names){h+='<tr data-n="'+n+'" class="'+(SEL===n?'sel':'')+'"><td class="nm" data-n="'+n+'">'+n+'</td>'+
+    SRC.map(s=>s.ents.has(n)?'<td class="pk'+(PICK[n]===s.id?' on':'')+'" data-n="'+n+'" data-s="'+s.id+'">'+s.ents.get(n).length.toLocaleString()+'</td>':'<td class="pk na">—</td>').join('')+
+    '<td class="pk'+(PICK[n]===-1?' on':'')+'" data-n="'+n+'" data-s="-1" style="text-align:center">'+(PICK[n]===-1?'●':'')+'</td></tr>'}
+  return h}
+function bindRows(tb){tb.querySelectorAll('td.pk[data-s]').forEach(td=>td.onclick=()=>{PICK[td.dataset.n]=+td.dataset.s;SEL=td.dataset.n;render();preview()});
+  tb.querySelectorAll('td.nm').forEach(td=>td.onclick=()=>{SEL=td.dataset.n;render();preview()})}
+$('adv').onchange=()=>{if(!$('adv').checked)for(const g of GROUPS3){const i=PICK[g+'.ebo'];applyGroup(g,i>=0?i:GP[g])}render()};
 function render(){
-  const bi=+$('base').value,gs=[...new Set(NAMES.map(grpOf))];
-  $('grp').innerHTML=gs.map(g=>'<label class="m">'+g+' 묶음 <select data-g="'+g+'"><option value="">-</option>'+SRC.map(s=>'<option value="'+s.id+'">'+String.fromCharCode(65+s.id)+'</option>').join('')+'</select></label>').join(' ');
-  $('grp').querySelectorAll('select').forEach(sel=>sel.onchange=()=>{if(sel.value==='')return;const i=+sel.value;for(const n of NAMES)if(grpOf(n)===sel.dataset.g&&SRC[i].ents.has(n))PICK[n]=i;render()});
-  let h='<tr><th>파일</th>'+SRC.map(s=>'<th>'+String.fromCharCode(65+s.id)+'</th>').join('')+'<th>사용할 viv</th></tr>';
-  for(const n of NAMES){
-    const chg=PICK[n]!==bi;
-    h+='<tr data-n="'+n+'" class="'+(SEL===n?'sel ':'')+(chg?'chg':'')+'"><td>'+n+'</td>'+SRC.map(s=>'<td class="num">'+(s.ents.has(n)?s.ents.get(n).length.toLocaleString():'—')+'</td>').join('')+
-      '<td><select data-n="'+n+'"><option value="-1"'+(PICK[n]===-1?' selected':'')+'>넣지 않음</option>'+SRC.filter(s=>s.ents.has(n)).map(s=>'<option value="'+s.id+'"'+(PICK[n]===s.id?' selected':'')+'>'+String.fromCharCode(65+s.id)+'</option>').join('')+'</select></td></tr>'}
-  $('tb').innerHTML=h;
-  $('tb').querySelectorAll('select').forEach(sel=>{sel.onclick=e=>e.stopPropagation();sel.onchange=()=>{PICK[sel.dataset.n]=+sel.value;render()}});
-  $('tb').querySelectorAll('tr[data-n]').forEach(tr=>tr.onclick=()=>{SEL=tr.dataset.n;render();preview()});
+  $('leg').innerHTML=SRC.map(s=>'<b>'+L(s.id)+'</b> = '+s.files.join(', ')+(s.std?'':' <span title="이 파일은 게임 원본과 다른 배치(다른 도구로 다시 묶은 파일)입니다">[배치 다름]</span>')).join(' &nbsp;·&nbsp; ');
+  $('allb').innerHTML=SRC.map(s=>'<button class="sec" data-all="'+s.id+'">'+L(s.id)+'</button>').join(' ');
+  $('allb').querySelectorAll('button').forEach(b=>b.onclick=()=>{setAll(+b.dataset.all);render()});
+  const adv=$('adv').checked;let gh='';
+  for(const g of GROUPS3){const n=g+'.ebo',cur=adv?PICK[n]:GP[g],cnt=grpFiles(g).length;
+    gh+='<div class="gcard"><div class="gh">'+GN[g]+' <span class="m">('+g+' · 파일 '+cnt+'개 한 덩어리)</span> <button class="sec" data-pv="'+n+'">모델 미리보기</button></div><div class="gbs">'+
+      SRC.map(s=>{const has=s.ents.has(n),sh=has?eboShapes(s.id,n):null;
+        return '<button class="gb'+(cur===s.id?' on':'')+'" data-g="'+g+'" data-s="'+s.id+'"'+(has?'':' disabled')+(adv?' disabled':'')+'><b>'+L(s.id)+'</b> '+s.files[0]+(sh?'<small>모양 '+sh.length+'개 · 삼각형 '+sh.reduce((a,x)=>a+x.tri.length/3,0).toLocaleString()+'개</small>':(has?'<small>모양을 읽지 못함</small>':'<small>이 viv에는 없음</small>'))+'</button>'}).join('')+'</div>'+(adv?'<div class="m">고급 모드: 아래 표에서 파일별로 고릅니다.</div>':'')+'</div>'}
+  $('gc').innerHTML=gh;
+  $('gc').querySelectorAll('button.gb').forEach(b=>b.onclick=()=>{applyGroup(b.dataset.g,+b.dataset.s);SEL=b.dataset.g+'.ebo';render();preview()});
+  $('gc').querySelectorAll('button[data-pv]').forEach(b=>b.onclick=()=>{SEL=b.dataset.pv;render();preview()});
+  $('tb').innerHTML=rows(indepNames());bindRows($('tb'));
+  const t2=$('tb2');t2.style.display=adv?'':'none';if(adv){t2.innerHTML=rows(GROUPS3.flatMap(grpFiles));bindRows(t2)}
   renderChecks();
-  $('rep').innerHTML='<p class="m">'+SRC.map(s=>String.fromCharCode(65+s.id)+' = '+s.files.join(', ')+(s.std?'':' <span title="이 파일은 게임 원본과 다른 배치(다른 도구로 다시 묶은 파일)입니다">[배치 다름]</span>')).join('<br>')+'</p>';
 }
 function preview(){
   if(!SEL)return;$('c3').style.display='';$('pvn').textContent=SEL;
@@ -291,7 +313,7 @@ function preview(){
   redrawAll();
 }
 $('sv').onclick=()=>{
-  const ents=[],bi=+$('base').value;
+  const ents=[],bi=baseIdx();
   // 항목 순서: 기준 viv의 순서를 따르고, 기준에 없는 이름은 뒤에 붙임
   const order=[...SRC[bi].order,...NAMES.filter(n=>!SRC[bi].ents.has(n))];  // 기준에 없는 이름은 고른 경우에만 뒤에 붙음
   for(const n of order){const i=PICK[n];if(i>=0&&SRC[i].ents.has(n))ents.push({name:n,raw:SRC[i].ents.get(n)})}
@@ -303,7 +325,7 @@ $('sv').onclick=()=>{
   const blob=new Blob([out],{type:'application/octet-stream'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='pgym_combined.viv';a.click();
   window.__saved=out;
-  const diff=ents.filter(e=>PICK[e.name]!==bi).map(e=>e.name+' ← '+String.fromCharCode(65+PICK[e.name]));
-  $('rep').innerHTML='<p>'+(ok?'<span class="ok">다시 읽기 검증 통과</span>':'<span class="bad">검증 실패</span>')+' · '+ents.length+'개 항목 · '+out.length.toLocaleString()+' B</p><p class="m">기준 viv와 다르게 고른 파일: '+(diff.length?diff.join(', '):'없음')+'</p><p class="m">게임 안 동작은 확인되지 않았습니다.</p>'+$('rep').innerHTML;
+  const gs=GROUPS3.map(g=>GN[g]+' '+(PICK[g+'.ebo']>=0?L(PICK[g+'.ebo']):'없음')).join(' · '),ind=indepNames().filter(n=>PICK[n]>=0).map(n=>n+' ← '+L(PICK[n]));
+  $('rep').innerHTML='<p>'+(ok?'<span class="ok">다시 읽기 검증 통과</span>':'<span class="bad">검증 실패</span>')+' · '+ents.length+'개 항목 · '+out.length.toLocaleString()+' B</p><p class="m">덩어리: '+gs+'</p><p class="m">따로 고른 파일: '+(ind.length?ind.join(', '):'없음')+'</p><p class="m">게임 안 동작은 확인되지 않았습니다.</p>';
 };
 </script></body></html>

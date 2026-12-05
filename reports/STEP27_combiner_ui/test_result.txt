@@ -1,0 +1,25 @@
+PASS 4종류 불러옴
+PASS 덩어리 카드 3개, 선택 버튼 12개(3×4)
+PASS 처음엔 3덩어리 모두 A ['1000', '1000', '1000']
+PASS 고급 끔: 파일별 표는 숨김
+PASS 따로 고르는 파일 7개(조명 번짐·맵·관중·번짐·플래시·벤치·tnet)
+PASS 처음 상태 저장 = pgym1.viv와 바이트 동일
+PASS 코트만 C로, 나머지 A ['1000', '0010', '1000']
+PASS pgymcrt 덩어리 전부가 pgym4의 것
+PASS 나머지는 pgym1의 것
+PASS 항목 수 20
+PASS flash.o를 C로 고르면 21개 항목, 내용은 pgym4의 것
+PASS 경기장 덩어리 전부가 pgym6의 것
+PASS 덩어리 안에서 하나만 선택됨
+PASS 덩어리 선택에서는 "섞임" 경고가 나오지 않음
+PASS 고급 켬: 파일별 표 보임
+PASS 고급 켬: 덩어리 버튼은 비활성
+PASS 고급에서 모델만 B로 → 섞임 경고
+PASS 모델 B + 텍스처 D → 텍스처를 덜 찾음 경고
+PASS 고급 끄면 경기장 덩어리가 모델 쪽 viv(B)로 맞춰짐 ['0100', '0010', '1000']
+PASS 맞춰진 뒤 경기장 파일이 모두 pgym2의 것
+PASS 모델 미리보기 미니 3D 4개
+PASS 조합 모델 미리보기 그려짐(37368)
+PASS 저장 결과에 덩어리·따로 고른 파일 요약: 다시 읽기 검증 통과 · 21개 항목 · 2,140,929 B  덩어리: 경기장 B · 코트 C · 백보드 A  따로 고른 파일: pgym_lightbloom.fsh ← A, pgym_lightmap.fsh ← A, pgymstd_3dcrowd.o ← A, pgymstd_bloom.o 
+PASS 페이지 오류 없음 []
+ALL PASS
