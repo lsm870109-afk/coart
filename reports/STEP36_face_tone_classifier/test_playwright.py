@@ -32,6 +32,9 @@ async def main():
         # 흑(4)도 몇 개
         await pg.evaluate("ITEMS[6].g=4;ITEMS[7].g=4;render()")
         cnt=await pg.evaluate("ITEMS.reduce((a,i)=>(a[i.g]=(a[i.g]||0)+1,a),{})");print(cnt)
+        await pg.evaluate("ITEMS[8].g=6;render()");await pg.locator('#grid .fc').nth(9).hover();await pg.keyboard.press('6')
+        chk(await pg.evaluate("[ITEMS[8].g,ITEMS[9].g]")==[6,6],'기타(6) 지정: 드롭다운·숫자키 6')
+        cnt=await pg.evaluate("ITEMS.reduce((a,i)=>(a[i.g]=(a[i.g]||0)+1,a),{})");print(cnt)
         # 필터
         await pg.select_option('#flt','2');await pg.wait_for_timeout(200)
         chk(await pg.evaluate("document.querySelectorAll('#grid .fc').length")==3,'보기 필터: 청 3명만 표시')
@@ -55,7 +58,7 @@ async def main():
         chk(all('\t' in l for l in rows) and rows[0].split('\t')[1] in '적청황흑백','줄 형식: 파일이름 탭 그룹')
         await pg.evaluate("ITEMS.forEach(i=>i.g=0);render()")
         await pg.set_input_files('#ld',jp);await pg.wait_for_timeout(400)
-        g=await pg.evaluate("ITEMS.slice(0,8).map(i=>i.g)");chk(g==[1,3,5,2,2,2,4,4],f'txt 불러오기로 분류 복원 {g}')
+        g=await pg.evaluate("ITEMS.slice(0,10).map(i=>i.g)");chk(g==[1,3,5,2,2,2,4,4,6,6],f'txt 불러오기로 분류 복원(기타 포함) {g}')
         # 손으로 쓴 txt: 대소문자·확장자 없음·쉼표·알 수 없는 그룹·없는 이름
         hp=os.path.join(HERE,'hand.txt');open(hp,'w',encoding='utf-8').write("# 손으로 쓴 목록\nKAKIHOO\t청\nkisanmi.fsh, 황\nnahyuil.fsh\t보라\nnothere.fsh\t적\n")
         await pg.evaluate("ITEMS.forEach(i=>i.g=0);render()");await pg.set_input_files('#ld',hp);await pg.wait_for_timeout(400)

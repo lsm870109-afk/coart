@@ -1,0 +1,29 @@
+PASS fsh 8개(본 4+짝 4) → 얼굴 4명, 데모 해제
+PASS 짝 파일(…r.fsh)이 본 파일에 붙음
+PASS 분류 txt 적용: 황→노랑, 적→빨강, 흑→어두운 피부, 기타→기타·수동
+PASS 백→중립 연결 [1, '중립']
+PASS 없는 이름은 건너뛰고 알려 줌
+PASS ZIP 무결성 통과
+PASS ZIP에 보정한 fsh 4개 + 짝 파일 4개 + report.csv
+PASS kakihoo.fsh 크기 동일 32868
+PASS kakihoo.fsh는 보정으로 바뀜
+PASS kakihoor.fsh(짝 파일)는 원본 그대로
+PASS kisanmi.fsh 크기 동일 32868
+PASS kisanmi.fsh는 보정으로 바뀜
+PASS kisanmir.fsh(짝 파일)는 원본 그대로
+PASS nahyuil.fsh 크기 동일 327760
+PASS nahyuil.fsh는 보정으로 바뀜
+PASS nahyuilr.fsh(짝 파일)는 원본 그대로
+PASS sajinwo.fsh 크기 동일 32868
+PASS 원본 유지로 둔 얼굴은 바이트까지 동일
+PASS sajinwor.fsh(짝 파일)는 원본 그대로
+PASS kakihoo: 바뀐 블록 2432/4096(전부 다 바뀌지 않음 또는 일부)
+PASS kakihoo: 머리부분(32B 헤더 등)은 그대로
+PASS nahyuil: 바뀐 블록 15195/16384(전부 다 바뀌지 않음 또는 일부)
+PASS nahyuil: 머리부분(32B 헤더 등)은 그대로
+PASS kakihoo.fsh: 보정 목표 대비 화질 45.2 dB
+PASS kisanmi.fsh: 보정 목표 대비 화질 43.8 dB
+PASS nahyuil.fsh: 보정 목표 대비 화질 38.0 dB
+PASS sajinwo.fsh: 보정 목표 대비 화질 138.1 dB
+PASS 출력 fsh 전부 다시 읽힘(parseFsh)
+PASS 페이지 오류 없음 []
