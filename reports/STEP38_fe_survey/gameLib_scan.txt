@@ -1,0 +1,112 @@
+#### 738c6744-gameLib.viv 408795 항목 23
+gameLib~arroDwn.big                               1487  b'BIGF'
+      └ arroDwn.apt                                   212  b'Apt '
+      └ arroDwn.const                                  32  b'Apt '
+      └ arroDwn.ebo                                  1274  b'EBO\x00'
+      └ arroDwn.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+gameLib~arroLeRi.big                              1712  b'BIGF'
+      └ arroLeRi.apt                                  212  b'Apt '
+      └ arroLeRi.const                                 32  b'Apt '
+      └ arroLeRi.ebo                                 1274  b'EBO\x00'
+      └ arroLeRi.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+gameLib~arroUp.big                                1505  b'BIGF'
+      └ arroUp.apt                                    212  b'Apt '
+      └ arroUp.const                                   32  b'Apt '
+      └ arroUp.ebo                                   1272  b'EBO\x00'
+      └ arroUp.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+gameLib~bg0trans.big                            218668  b'BIGF'
+      └ bg0trans.apt                                10358  b'Apt '
+      └ bg0trans.const                                 32  b'Apt '
+      └ bg0trans.ebo                                10782  b'EBO\x00'
+      └ bg0trans.fsh                              1393040  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~footer.big                                 154  b'BIGF'
+      └ footer.apt                                    118  b'Apt '
+      └ footer.const                                   32  b'Apt '
+gameLib~frame.big                                 3974  b'BIGF'
+      └ frame.apt                                    2228  b'Apt '
+      └ frame.const                                   236  b'Apt '
+      └ frame.ebo                                    6868  b'EBO\x00'
+      └ frame.fsh                                    6896  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~header.big                                 884  b'BIGF'
+      └ header.apt                                    432  b'Apt '
+      └ header.const                                   32  b'Apt '
+      └ header.ebo                                   1124  b'EBO\x00'
+gameLib~headerBE.big                              9162  b'BIGF'
+      └ headerBE.apt                                  960  b'Apt '
+      └ headerBE.const                                106  b'Apt '
+      └ headerBE.ebo                                 2798  b'EBO\x00'
+      └ headerBE.fsh                                32976  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~header_pc.big                             1618  b'BIGF'
+      └ header_pc.apt                                 228  b'Apt '
+      └ header_pc.const                                32  b'Apt '
+      └ header_pc.ebo                                2310  b'EBO\x00'
+      └ header_pc.fsh                               41168  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~helphint.big                              6441  b'BIGF'
+      └ helphint.apt                                 6989  b'Apt '
+      └ helphint.const                               2905  b'Apt '
+      └ helphint.ebo                                 5210  b'EBO\x00'
+      └ helphint.fsh                                 1760  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~iconpick.big                              7136  b'BIGF'
+      └ iconpick.apt                                 8650  b'Apt '
+      └ iconpick.const                               2766  b'Apt '
+      └ iconpick.ebo                                 3226  b'EBO\x00'
+      └ iconpick.fsh                                 4224  b'ShpF'  fsh 1개: ['11\x00G427(0x7d 32x32)']
+gameLib~icons.big                                 7775  b'BIGF'
+      └ icons.apt                                    2280  b'Apt '
+      └ icons.const                                    32  b'Apt '
+      └ icons.ebo                                   10868  b'EBO\x00'
+      └ icons.fsh                                   54464  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~lock.big                                  2652  b'BIGF'
+      └ lock.apt                                      344  b'Apt '
+      └ lock.const                                     32  b'Apt '
+      └ lock.ebo                                     1270  b'EBO\x00'
+      └ lock.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+gameLib~logolock.big                             34557  b'BIGF'
+      └ logolock.apt                                27794  b'Apt '
+      └ logolock.const                                 32  b'Apt '
+      └ logolock.ebo                                21416  b'EBO\x00'
+      └ logolock.fsh                               139664  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~nbaArt.big                                2021  b'BIGF'
+      └ nbaArt.apt                                    804  b'Apt '
+      └ nbaArt.const                                   32  b'Apt '
+      └ nbaArt.ebo                                   2868  b'EBO\x00'
+      └ nbaArt.fsh                                   4912  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~nbabhvr.big                               1599  b'BIGF'
+      └ nbabhvr.apt                                   584  b'Apt '
+      └ nbabhvr.const                                 541  b'Apt '
+      └ nbabhvr.ebo                                  1644  b'EBO\x00'
+gameLib~nbapanel.big                             14140  b'BIGF'
+      └ nbapanel.apt                                  772  b'Apt '
+      └ nbapanel.const                                 32  b'Apt '
+      └ nbapanel.ebo                                 3678  b'EBO\x00'
+      └ nbapanel.fsh                               106896  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~panel2.big                                1462  b'BIGF'
+      └ panel2.apt                                   1174  b'Apt '
+      └ panel2.const                                  279  b'Apt '
+      └ panel2.ebo                                   1272  b'EBO\x00'
+      └ panel2.fsh                                    384  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 8x8)']
+gameLib~pauseframe.big                           18883  b'BIGF'
+      └ pauseframe.apt                               1856  b'Apt '
+      └ pauseframe.const                               32  b'Apt '
+      └ pauseframe.ebo                              19086  b'EBO\x00'
+      └ pauseframe.fsh                              97408  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~porthldr.big                             15659  b'BIGF'
+      └ porthldr.apt                                 1874  b'Apt '
+      └ porthldr.const                                440  b'Apt '
+      └ porthldr.ebo                                 3678  b'EBO\x00'
+      └ porthldr.fsh                               115344  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~stdTrax.big                              43658  b'BIGF'
+      └ stdTrax.apt                                 75817  b'Apt '
+      └ stdTrax.const                                1305  b'Apt '
+      └ stdTrax.ebo                                 15074  b'EBO\x00'
+      └ stdTrax.fsh                                 90960  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~table.big                                 9880  b'BIGF'
+      └ table.apt                                   11518  b'Apt '
+      └ table.const                                  4565  b'Apt '
+      └ table.ebo                                    2790  b'EBO\x00'
+      └ table.fsh                                    8400  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+gameLib~voip.big                                  2395  b'BIGF'
+      └ voip.apt                                      414  b'Apt '
+      └ voip.const                                     32  b'Apt '
+      └ voip.ebo                                     2066  b'EBO\x00'
+      └ voip.fsh                                     8400  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']

@@ -1,0 +1,443 @@
+#### d7996462-cafeLib.viv 448547 항목 89
+cafeLib~bufSpsht.big                             19039  b'BIGF'
+      └ bufSpsht.apt                                29140  b'Apt '
+      └ bufSpsht.const                               9493  b'Apt '
+      └ bufSpsht.ebo                                 3476  b'EBO\x00'
+      └ bufSpsht.fsh                                 2256  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~extCntrl.big                             39379  b'BIGF'
+      └ extCntrl.apt                                45654  b'Apt '
+      └ extCntrl.const                              13501  b'Apt '
+      └ extCntrl.ebo                                18188  b'EBO\x00'
+      └ extCntrl.fsh                                67936  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~c_gc.big                            2855  b'BIGF'
+      └ c_gc.apt                                      776  b'Apt '
+      └ c_gc.const                                    292  b'Apt '
+      └ c_gc.ebo                                     1270  b'EBO\x00'
+      └ c_gc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~c_pc.big                            3054  b'BIGF'
+      └ c_pc.apt                                      776  b'Apt '
+      └ c_pc.const                                    292  b'Apt '
+      └ c_pc.ebo                                     1270  b'EBO\x00'
+      └ c_pc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~c_ps2.big                           2707  b'BIGF'
+      └ c_ps2.apt                                     776  b'Apt '
+      └ c_ps2.const                                   292  b'Apt '
+      └ c_ps2.ebo                                    1272  b'EBO\x00'
+      └ c_ps2.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~c_xbox.big                          2813  b'BIGF'
+      └ c_xbox.apt                                    776  b'Apt '
+      └ c_xbox.const                                  292  b'Apt '
+      └ c_xbox.ebo                                   1272  b'EBO\x00'
+      └ c_xbox.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~dwn_gc.big                          2185  b'BIGF'
+      └ dwn_gc.apt                                    776  b'Apt '
+      └ dwn_gc.const                                  292  b'Apt '
+      └ dwn_gc.ebo                                   1272  b'EBO\x00'
+      └ dwn_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~dwn_pc.big                          2681  b'BIGF'
+      └ dwn_pc.apt                                    776  b'Apt '
+      └ dwn_pc.const                                  292  b'Apt '
+      └ dwn_pc.ebo                                   1272  b'EBO\x00'
+      └ dwn_pc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~dwn_ps2.big                         2618  b'BIGF'
+      └ dwn_ps2.apt                                   776  b'Apt '
+      └ dwn_ps2.const                                 292  b'Apt '
+      └ dwn_ps2.ebo                                  1274  b'EBO\x00'
+      └ dwn_ps2.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~dwn_xbox.big                        2404  b'BIGF'
+      └ dwn_xbox.apt                                  776  b'Apt '
+      └ dwn_xbox.const                                292  b'Apt '
+      └ dwn_xbox.ebo                                 1274  b'EBO\x00'
+      └ dwn_xbox.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~gen_pc.big                          2735  b'BIGF'
+      └ gen_pc.apt                                    776  b'Apt '
+      └ gen_pc.const                                  292  b'Apt '
+      └ gen_pc.ebo                                   1272  b'EBO\x00'
+      └ gen_pc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~gen_pc_L.big                        2170  b'BIGF'
+      └ gen_pc_L.apt                                  776  b'Apt '
+      └ gen_pc_L.const                                292  b'Apt '
+      └ gen_pc_L.ebo                                 1274  b'EBO\x00'
+      └ gen_pc_L.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~gen_pc_R.big                        2163  b'BIGF'
+      └ gen_pc_R.apt                                  776  b'Apt '
+      └ gen_pc_R.const                                292  b'Apt '
+      └ gen_pc_R.ebo                                 1274  b'EBO\x00'
+      └ gen_pc_R.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l1_gc.big                           2422  b'BIGF'
+      └ l1_gc.apt                                     776  b'Apt '
+      └ l1_gc.const                                   292  b'Apt '
+      └ l1_gc.ebo                                    1272  b'EBO\x00'
+      └ l1_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l1_pc.big                           2912  b'BIGF'
+      └ l1_pc.apt                                     776  b'Apt '
+      └ l1_pc.const                                   292  b'Apt '
+      └ l1_pc.ebo                                    1272  b'EBO\x00'
+      └ l1_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l1_ps2.big                          2543  b'BIGF'
+      └ l1_ps2.apt                                    776  b'Apt '
+      └ l1_ps2.const                                  292  b'Apt '
+      └ l1_ps2.ebo                                   1272  b'EBO\x00'
+      └ l1_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l1_xbox.big                         3743  b'BIGF'
+      └ l1_xbox.apt                                  1312  b'Apt '
+      └ l1_xbox.const                                 347  b'Apt '
+      └ l1_xbox.ebo                                  6592  b'EBO\x00'
+      └ l1_xbox.fsh                                 20960  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~l2_gc.big                           3768  b'BIGF'
+      └ l2_gc.apt                                     776  b'Apt '
+      └ l2_gc.const                                   292  b'Apt '
+      └ l2_gc.ebo                                    1272  b'EBO\x00'
+      └ l2_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l2_pc.big                           2863  b'BIGF'
+      └ l2_pc.apt                                     776  b'Apt '
+      └ l2_pc.const                                   292  b'Apt '
+      └ l2_pc.ebo                                    1272  b'EBO\x00'
+      └ l2_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l2_ps2.big                          3027  b'BIGF'
+      └ l2_ps2.apt                                    776  b'Apt '
+      └ l2_ps2.const                                  292  b'Apt '
+      └ l2_ps2.ebo                                   1272  b'EBO\x00'
+      └ l2_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l2_xbox.big                         2800  b'BIGF'
+      └ l2_xbox.apt                                   776  b'Apt '
+      └ l2_xbox.const                                 292  b'Apt '
+      └ l2_xbox.ebo                                  1274  b'EBO\x00'
+      └ l2_xbox.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l3_gc.big                           2872  b'BIGF'
+      └ l3_gc.apt                                     212  b'Apt '
+      └ l3_gc.const                                    32  b'Apt '
+      └ l3_gc.ebo                                    1272  b'EBO\x00'
+      └ l3_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l3_pc.big                           2872  b'BIGF'
+      └ l3_pc.apt                                     212  b'Apt '
+      └ l3_pc.const                                    32  b'Apt '
+      └ l3_pc.ebo                                    1272  b'EBO\x00'
+      └ l3_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l3_ps2.big                          2597  b'BIGF'
+      └ l3_ps2.apt                                    212  b'Apt '
+      └ l3_ps2.const                                   32  b'Apt '
+      └ l3_ps2.ebo                                   1272  b'EBO\x00'
+      └ l3_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~l3_xbox.big                         4237  b'BIGF'
+      └ l3_xbox.apt                                   844  b'Apt '
+      └ l3_xbox.const                                  87  b'Apt '
+      └ l3_xbox.ebo                                  4474  b'EBO\x00'
+      └ l3_xbox.fsh                                 20960  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~lan_gc.big                          2835  b'BIGF'
+      └ lan_gc.apt                                    212  b'Apt '
+      └ lan_gc.const                                   32  b'Apt '
+      └ lan_gc.ebo                                   1272  b'EBO\x00'
+      └ lan_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~lan_pc.big                          3918  b'BIGF'
+      └ lan_pc.apt                                    688  b'Apt '
+      └ lan_pc.const                                   75  b'Apt '
+      └ lan_pc.ebo                                   3666  b'EBO\x00'
+      └ lan_pc.fsh                                  16768  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~lan_ps2.big                         2551  b'BIGF'
+      └ lan_ps2.apt                                   212  b'Apt '
+      └ lan_ps2.const                                  32  b'Apt '
+      └ lan_ps2.ebo                                  1274  b'EBO\x00'
+      └ lan_ps2.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~lan_xbox.big                        4237  b'BIGF'
+      └ lan_xbox.apt                                  844  b'Apt '
+      └ lan_xbox.const                                 87  b'Apt '
+      └ lan_xbox.ebo                                 4474  b'EBO\x00'
+      └ lan_xbox.fsh                                20960  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~lft_gc.big                          2224  b'BIGF'
+      └ lft_gc.apt                                    776  b'Apt '
+      └ lft_gc.const                                  292  b'Apt '
+      └ lft_gc.ebo                                   1272  b'EBO\x00'
+      └ lft_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~lft_pc.big                          2506  b'BIGF'
+      └ lft_pc.apt                                    776  b'Apt '
+      └ lft_pc.const                                  292  b'Apt '
+      └ lft_pc.ebo                                   1272  b'EBO\x00'
+      └ lft_pc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~lft_ps2.big                         2579  b'BIGF'
+      └ lft_ps2.apt                                   776  b'Apt '
+      └ lft_ps2.const                                 292  b'Apt '
+      └ lft_ps2.ebo                                  1274  b'EBO\x00'
+      └ lft_ps2.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~lft_xbox.big                        2267  b'BIGF'
+      └ lft_xbox.apt                                  776  b'Apt '
+      └ lft_xbox.const                                292  b'Apt '
+      └ lft_xbox.ebo                                 1274  b'EBO\x00'
+      └ lft_xbox.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r1_gc.big                           2485  b'BIGF'
+      └ r1_gc.apt                                     776  b'Apt '
+      └ r1_gc.const                                   292  b'Apt '
+      └ r1_gc.ebo                                    1272  b'EBO\x00'
+      └ r1_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r1_pc.big                           2901  b'BIGF'
+      └ r1_pc.apt                                     776  b'Apt '
+      └ r1_pc.const                                   292  b'Apt '
+      └ r1_pc.ebo                                    1272  b'EBO\x00'
+      └ r1_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r1_ps2.big                          2589  b'BIGF'
+      └ r1_ps2.apt                                    776  b'Apt '
+      └ r1_ps2.const                                  292  b'Apt '
+      └ r1_ps2.ebo                                   1272  b'EBO\x00'
+      └ r1_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r1_xbox.big                         3507  b'BIGF'
+      └ r1_xbox.apt                                  1172  b'Apt '
+      └ r1_xbox.const                                 347  b'Apt '
+      └ r1_xbox.ebo                                  5258  b'EBO\x00'
+      └ r1_xbox.fsh                                 16768  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~r2_gc.big                           3788  b'BIGF'
+      └ r2_gc.apt                                     776  b'Apt '
+      └ r2_gc.const                                   292  b'Apt '
+      └ r2_gc.ebo                                    1272  b'EBO\x00'
+      └ r2_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r2_pc.big                           2906  b'BIGF'
+      └ r2_pc.apt                                     776  b'Apt '
+      └ r2_pc.const                                   292  b'Apt '
+      └ r2_pc.ebo                                    1272  b'EBO\x00'
+      └ r2_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r2_ps2.big                          3086  b'BIGF'
+      └ r2_ps2.apt                                    776  b'Apt '
+      └ r2_ps2.const                                  292  b'Apt '
+      └ r2_ps2.ebo                                   1272  b'EBO\x00'
+      └ r2_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r2_xbox.big                         2732  b'BIGF'
+      └ r2_xbox.apt                                   776  b'Apt '
+      └ r2_xbox.const                                 292  b'Apt '
+      └ r2_xbox.ebo                                  1274  b'EBO\x00'
+      └ r2_xbox.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r3_gc.big                           2900  b'BIGF'
+      └ r3_gc.apt                                     212  b'Apt '
+      └ r3_gc.const                                    32  b'Apt '
+      └ r3_gc.ebo                                    1272  b'EBO\x00'
+      └ r3_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r3_pc.big                           2900  b'BIGF'
+      └ r3_pc.apt                                     212  b'Apt '
+      └ r3_pc.const                                    32  b'Apt '
+      └ r3_pc.ebo                                    1272  b'EBO\x00'
+      └ r3_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r3_ps2.big                          2612  b'BIGF'
+      └ r3_ps2.apt                                    212  b'Apt '
+      └ r3_ps2.const                                   32  b'Apt '
+      └ r3_ps2.ebo                                   1272  b'EBO\x00'
+      └ r3_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~r3_xbox.big                         4034  b'BIGF'
+      └ r3_xbox.apt                                   704  b'Apt '
+      └ r3_xbox.const                                  87  b'Apt '
+      └ r3_xbox.ebo                                  3674  b'EBO\x00'
+      └ r3_xbox.fsh                                 16768  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~ran_gc.big                          2837  b'BIGF'
+      └ ran_gc.apt                                    212  b'Apt '
+      └ ran_gc.const                                   32  b'Apt '
+      └ ran_gc.ebo                                   1272  b'EBO\x00'
+      └ ran_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~ran_pc.big                          3949  b'BIGF'
+      └ ran_pc.apt                                    688  b'Apt '
+      └ ran_pc.const                                   75  b'Apt '
+      └ ran_pc.ebo                                   3666  b'EBO\x00'
+      └ ran_pc.fsh                                  16768  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~ran_ps2.big                         2579  b'BIGF'
+      └ ran_ps2.apt                                   212  b'Apt '
+      └ ran_ps2.const                                  32  b'Apt '
+      └ ran_ps2.ebo                                  1274  b'EBO\x00'
+      └ ran_ps2.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~ran_xbox.big                        4069  b'BIGF'
+      └ ran_xbox.apt                                  704  b'Apt '
+      └ ran_xbox.const                                 87  b'Apt '
+      └ ran_xbox.ebo                                 3674  b'EBO\x00'
+      └ ran_xbox.fsh                                16768  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~rht_gc.big                          2216  b'BIGF'
+      └ rht_gc.apt                                    776  b'Apt '
+      └ rht_gc.const                                  292  b'Apt '
+      └ rht_gc.ebo                                   1272  b'EBO\x00'
+      └ rht_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~rht_pc.big                          2506  b'BIGF'
+      └ rht_pc.apt                                    776  b'Apt '
+      └ rht_pc.const                                  292  b'Apt '
+      └ rht_pc.ebo                                   1272  b'EBO\x00'
+      └ rht_pc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~rht_ps2.big                         2559  b'BIGF'
+      └ rht_ps2.apt                                   776  b'Apt '
+      └ rht_ps2.const                                 292  b'Apt '
+      └ rht_ps2.ebo                                  1274  b'EBO\x00'
+      └ rht_ps2.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~rht_xbox.big                        2352  b'BIGF'
+      └ rht_xbox.apt                                  776  b'Apt '
+      └ rht_xbox.const                                292  b'Apt '
+      └ rht_xbox.ebo                                 1274  b'EBO\x00'
+      └ rht_xbox.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~s_gc.big                            2683  b'BIGF'
+      └ s_gc.apt                                      776  b'Apt '
+      └ s_gc.const                                    292  b'Apt '
+      └ s_gc.ebo                                     1270  b'EBO\x00'
+      └ s_gc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~s_pc.big                            3055  b'BIGF'
+      └ s_pc.apt                                      776  b'Apt '
+      └ s_pc.const                                    292  b'Apt '
+      └ s_pc.ebo                                     1270  b'EBO\x00'
+      └ s_pc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~s_ps2.big                           2737  b'BIGF'
+      └ s_ps2.apt                                     776  b'Apt '
+      └ s_ps2.const                                   292  b'Apt '
+      └ s_ps2.ebo                                    1272  b'EBO\x00'
+      └ s_ps2.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~s_xbox.big                          2797  b'BIGF'
+      └ s_xbox.apt                                    776  b'Apt '
+      └ s_xbox.const                                  292  b'Apt '
+      └ s_xbox.ebo                                   1272  b'EBO\x00'
+      └ s_xbox.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~sel_gc.big                          2417  b'BIGF'
+      └ sel_gc.apt                                    776  b'Apt '
+      └ sel_gc.const                                  292  b'Apt '
+      └ sel_gc.ebo                                   1272  b'EBO\x00'
+      └ sel_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~sel_pc.big                          2916  b'BIGF'
+      └ sel_pc.apt                                    776  b'Apt '
+      └ sel_pc.const                                  292  b'Apt '
+      └ sel_pc.ebo                                   1272  b'EBO\x00'
+      └ sel_pc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~sel_ps2.big                         3821  b'BIGF'
+      └ sel_ps2.apt                                  1264  b'Apt '
+      └ sel_ps2.const                                 328  b'Apt '
+      └ sel_ps2.ebo                                  2074  b'EBO\x00'
+      └ sel_ps2.fsh                                  8400  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~sel_xbox.big                        4033  b'BIGF'
+      └ sel_xbox.apt                                  704  b'Apt '
+      └ sel_xbox.const                                 87  b'Apt '
+      └ sel_xbox.ebo                                 3674  b'EBO\x00'
+      └ sel_xbox.fsh                                16768  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~str_gc.big                          2407  b'BIGF'
+      └ str_gc.apt                                    776  b'Apt '
+      └ str_gc.const                                  292  b'Apt '
+      └ str_gc.ebo                                   1272  b'EBO\x00'
+      └ str_gc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~str_pc.big                          2915  b'BIGF'
+      └ str_pc.apt                                    776  b'Apt '
+      └ str_pc.const                                  292  b'Apt '
+      └ str_pc.ebo                                   1272  b'EBO\x00'
+      └ str_pc.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~str_ps2.big                         3868  b'BIGF'
+      └ str_ps2.apt                                  1272  b'Apt '
+      └ str_ps2.const                                 328  b'Apt '
+      └ str_ps2.ebo                                  2074  b'EBO\x00'
+      └ str_ps2.fsh                                  8400  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~icons~str_xbox.big                        2714  b'BIGF'
+      └ str_xbox.apt                                  776  b'Apt '
+      └ str_xbox.const                                292  b'Apt '
+      └ str_xbox.ebo                                 1274  b'EBO\x00'
+      └ str_xbox.fsh                                 4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~t_gc.big                            2488  b'BIGF'
+      └ t_gc.apt                                      776  b'Apt '
+      └ t_gc.const                                    292  b'Apt '
+      └ t_gc.ebo                                     1270  b'EBO\x00'
+      └ t_gc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~t_pc.big                            3062  b'BIGF'
+      └ t_pc.apt                                      776  b'Apt '
+      └ t_pc.const                                    292  b'Apt '
+      └ t_pc.ebo                                     1270  b'EBO\x00'
+      └ t_pc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~t_ps2.big                           2784  b'BIGF'
+      └ t_ps2.apt                                     776  b'Apt '
+      └ t_ps2.const                                   292  b'Apt '
+      └ t_ps2.ebo                                    1272  b'EBO\x00'
+      └ t_ps2.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~t_xbox.big                          3914  b'BIGF'
+      └ t_xbox.apt                                    776  b'Apt '
+      └ t_xbox.const                                  292  b'Apt '
+      └ t_xbox.ebo                                   1272  b'EBO\x00'
+      └ t_xbox.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~up_gc.big                           2185  b'BIGF'
+      └ up_gc.apt                                     776  b'Apt '
+      └ up_gc.const                                   292  b'Apt '
+      └ up_gc.ebo                                    1272  b'EBO\x00'
+      └ up_gc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~up_pc.big                           2679  b'BIGF'
+      └ up_pc.apt                                     776  b'Apt '
+      └ up_pc.const                                   292  b'Apt '
+      └ up_pc.ebo                                    1272  b'EBO\x00'
+      └ up_pc.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~up_ps2.big                          2661  b'BIGF'
+      └ up_ps2.apt                                    776  b'Apt '
+      └ up_ps2.const                                  292  b'Apt '
+      └ up_ps2.ebo                                   1272  b'EBO\x00'
+      └ up_ps2.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~up_xbox.big                         2345  b'BIGF'
+      └ up_xbox.apt                                   776  b'Apt '
+      └ up_xbox.const                                 292  b'Apt '
+      └ up_xbox.ebo                                  1274  b'EBO\x00'
+      └ up_xbox.fsh                                  4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~x_gc.big                            2780  b'BIGF'
+      └ x_gc.apt                                      776  b'Apt '
+      └ x_gc.const                                    292  b'Apt '
+      └ x_gc.ebo                                     1270  b'EBO\x00'
+      └ x_gc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~x_pc.big                            3050  b'BIGF'
+      └ x_pc.apt                                      776  b'Apt '
+      └ x_pc.const                                    292  b'Apt '
+      └ x_pc.ebo                                     1270  b'EBO\x00'
+      └ x_pc.fsh                                     4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~x_ps2.big                           2785  b'BIGF'
+      └ x_ps2.apt                                     776  b'Apt '
+      └ x_ps2.const                                   292  b'Apt '
+      └ x_ps2.ebo                                    1272  b'EBO\x00'
+      └ x_ps2.fsh                                    4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~icons~x_xbox.big                          2807  b'BIGF'
+      └ x_xbox.apt                                    776  b'Apt '
+      └ x_xbox.const                                  292  b'Apt '
+      └ x_xbox.ebo                                   1272  b'EBO\x00'
+      └ x_xbox.fsh                                   4224  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 32x32)']
+cafeLib~imgSpsht.big                             19529  b'BIGF'
+      └ imgSpsht.apt                                29846  b'Apt '
+      └ imgSpsht.const                               9745  b'Apt '
+      └ imgSpsht.ebo                                 3476  b'EBO\x00'
+      └ imgSpsht.fsh                                 2256  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~stdArt.big                                5085  b'BIGF'
+      └ stdArt.apt                                   4767  b'Apt '
+      └ stdArt.const                                   32  b'Apt '
+      └ stdArt.ebo                                  12416  b'EBO\x00'
+      └ stdArt.fsh                                  29440  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~stdBhvr.big                               5824  b'BIGF'
+      └ stdBhvr.apt                                  4814  b'Apt '
+      └ stdBhvr.const                                4801  b'Apt '
+      └ stdBhvr.ebo                                  1274  b'EBO\x00'
+      └ stdBhvr.fsh                                   144  b'ShpF'  fsh 1개: ['1\x00G427(0x7d 2x2)']
+cafeLib~stdClrPk.big                              3321  b'BIGF'
+      └ stdClrPk.apt                                 3905  b'Apt '
+      └ stdClrPk.const                               1342  b'Apt '
+      └ stdClrPk.ebo                                 1272  b'EBO\x00'
+cafeLib~stdCntrl.big                             20406  b'BIGF'
+      └ stdCntrl.apt                                20459  b'Apt '
+      └ stdCntrl.const                               3792  b'Apt '
+      └ stdCntrl.ebo                                28464  b'EBO\x00'
+      └ stdCntrl.fsh                                64752  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~stdHelp.big                              20221  b'BIGF'
+      └ stdHelp.apt                                 12671  b'Apt '
+      └ stdHelp.const                                4836  b'Apt '
+      └ stdHelp.ebo                                 11618  b'EBO\x00'
+      └ stdHelp.fsh                                 83136  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~stdMenu.big                              30590  b'BIGF'
+      └ stdMenu.apt                                 36617  b'Apt '
+      └ stdMenu.const                                5279  b'Apt '
+      └ stdMenu.ebo                                 13860  b'EBO\x00'
+      └ stdMenu.fsh                                 58880  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~stdPopup.big                              7459  b'BIGF'
+      └ stdPopup.apt                                 7140  b'Apt '
+      └ stdPopup.const                               4955  b'Apt '
+      └ stdPopup.ebo                                 6838  b'EBO\x00'
+cafeLib~stdTckr.big                               5201  b'BIGF'
+      └ stdTckr.apt                                  8881  b'Apt '
+      └ stdTckr.const                                2756  b'Apt '
+      └ stdTckr.ebo                                  1124  b'EBO\x00'
+cafeLib~stdTitle.big                              9900  b'BIGF'
+      └ stdTitle.apt                                 1468  b'Apt '
+      └ stdTitle.const                                783  b'Apt '
+      └ stdTitle.ebo                                 2074  b'EBO\x00'
+      └ stdTitle.fsh                                34000  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~stdVirKB.big                             22140  b'BIGF'
+      └ stdVirKB.apt                                27590  b'Apt '
+      └ stdVirKB.const                               6408  b'Apt '
+      └ stdVirKB.ebo                                11574  b'EBO\x00'
+      └ stdVirKB.fsh                               113312  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
+cafeLib~txtSpsht.big                             17571  b'BIGF'
+      └ txtSpsht.apt                                25320  b'Apt '
+      └ txtSpsht.const                               9097  b'Apt '
+      └ txtSpsht.ebo                                 3476  b'EBO\x00'
+      └ txtSpsht.fsh                                 2256  b'ShpF'  fsh 1개: ['(이름 읽기 실패)']
