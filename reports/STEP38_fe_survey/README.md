@@ -18,3 +18,8 @@ fe_scan.py viv.py refpack.py *_scan.txt fe_thumbs*.png
 - xguest.viv: guest00~09(head/hand/clothes fsh, C.ebo), guestbaseC(점48)
 - xcrowd.viv: crowdbase1~4.fsh (용도 미확인)
 - 그림: crowd_lodB_points.png
+
+## STEP38d 관중 텍스처
+- crowd3d.fsh crowdtile 512x256 = 128x128 칸 8개(얼굴/피부/바지/상의). 78모양은 한 칸만 사용.
+- xcrowd.viv crowdbase1~4.fsh: 각 256x32(16비트 0x7e, ARGB1555 추정) 40장, 앉은 사람 가로띠(응원 동작 프레임 추정). 먼 곳 2D 관중으로 추정(미확인).
+- 그림: crowdtile.png, crowdbase_sheet.png
