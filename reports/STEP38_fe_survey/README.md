@@ -11,3 +11,10 @@
 - 별빛이 lnsflare인지 playnow glow인지
 ## 파일
 fe_scan.py viv.py refpack.py *_scan.txt fe_thumbs*.png
+
+## STEP38c 관중 모델 후보 (xcrowd3d/xguest/xcrowd.viv)
+- xcrowd3d.viv: crowd3d__lodB.ebo(78모양, 점~187, 앉은 사람 형태), lodC(점111), security3d(12모양), camera3d(10모양), crowd3d.fsh(crowdtile 512x256)
+- 78모양 모두 같은 uv 영역 사용 → 자세 변형 추정(미확인)
+- xguest.viv: guest00~09(head/hand/clothes fsh, C.ebo), guestbaseC(점48)
+- xcrowd.viv: crowdbase1~4.fsh (용도 미확인)
+- 그림: crowd_lodB_points.png
