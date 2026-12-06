@@ -37,7 +37,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 <span id="chips" class="row"></span></div>
 <div class="row" style="margin-top:8px"><span class="m">선택한 얼굴을 한꺼번에:</span><select id="bulk"></select><button id="bapply">지정</button><button id="ball">보이는 것 전체 선택</button><button id="bnone">선택 해제</button>
 <span class="m">(카드 그림을 누르면 선택, 카드에 마우스를 올리고 숫자키 1~5=적청황흑백, 0=미지정)</span></div>
-<div class="row" style="margin-top:8px"><button id="sv">분류 저장(JSON)</button><label class="btn">분류 불러오기<input id="ld" type="file" accept=".json,application/json"></label></div>
+<div class="row" style="margin-top:8px"><button id="sv">분류 저장(txt)</button><label class="btn">분류 불러오기<input id="ld" type="file" accept=".txt,.json,text/plain,application/json"></label><span class="m">txt는 한 줄에 파일이름 + 탭 + 그룹(적·청·황·흑·백). 메모장으로 고칠 수 있고, 톤조절기가 같은 파일을 읽습니다.</span></div>
 </div>
 <div class="card" id="ex" style="display:none"><b>그룹별 압축 파일</b>
 <div class="row" id="zbtn" style="margin-top:6px"></div><div id="rep" class="m" style="margin-top:6px"></div></div>
@@ -189,10 +189,18 @@ $('flt').onchange=render;$('zm').oninput=render;
 $('ball').onclick=()=>{const f=$('flt').value;ITEMS.forEach((it,i)=>{if(f==='all'||it.g===+f)SELECTED.add(i)});render()};
 $('bnone').onclick=()=>{SELECTED.clear();render()};
 $('bapply').onclick=()=>{const g=+$('bulk').value;SELECTED.forEach(i=>ITEMS[i].g=g);SELECTED.clear();render()};
-/* --- 분류 저장/불러오기 (이름 기준) --- */
-$('sv').onclick=()=>{const o={version:1,groups:GR.slice(1),assign:Object.fromEntries(ITEMS.filter(i=>i.g).map(i=>[i.name,GR[i.g]]))};
-  save('face_tone_groups.json',new Blob([JSON.stringify(o,null,1)],{type:'application/json'}))};
-$('ld').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());let n=0,miss=0;
-  for(const [k,v] of Object.entries(o.assign||{})){const it=ITEMS.find(x=>x.name===k),gi=GR.indexOf(v);if(it&&gi>0){it.g=gi;n++}else miss++}
-  $('rep').innerHTML='<span class="ok">분류 불러옴</span>: '+n+'명 적용'+(miss?', 현재 목록에 없거나 알 수 없는 항목 '+miss+'개는 건너뜀':'');render()}catch(x){$('rep').innerHTML='<span class="bad">JSON을 읽지 못함: '+x.message+'</span>'}};
+/* --- 분류 저장/불러오기: txt(한 줄에 파일이름<탭>그룹), 예전 JSON도 읽음 --- */
+$('sv').onclick=()=>{const L=['# 얼굴 피부톤 분류 (적·청·황·흑·백) — 한 줄에 파일이름, 탭, 그룹. #으로 시작하는 줄은 무시됩니다.'];
+  for(const g of [1,2,3,4,5])for(const i of ITEMS)if(i.g===g)L.push(i.name+'\t'+GR[g]);
+  save('face_tone_groups.txt',new Blob(['\ufeff'+L.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}))};
+const keyOf=n=>n.trim().toLowerCase().replace(/\.fsh$/,'');
+function parseList(text){const out=[];for(const ln of text.replace(/^\ufeff/,'').split(/\r?\n/)){const t=ln.trim();if(!t||t[0]==='#')continue;
+  const m=t.split(/\t|,|\s{2,}/).map(x=>x.trim()).filter(Boolean);let nm,g;if(m.length>=2){nm=m[0];g=m[m.length-1]}else{const q=t.split(/\s+/);if(q.length<2)continue;g=q.pop();nm=q.join(' ')}out.push([nm,g])}return out}
+$('ld').onchange=async e=>{const f=e.target.files[0];if(!f)return;let n=0,miss=[],bad=[];
+  try{const text=await f.text();let rows;
+    if(text.trim()[0]==='{'){const o=JSON.parse(text);rows=Object.entries(o.assign||{})}else rows=parseList(text);
+    const idx=new Map(ITEMS.map(i=>[keyOf(i.name),i]));
+    for(const[nm,g]of rows){const gi=GR.indexOf(g);if(gi<1){bad.push(nm+'→'+g);continue}const it=idx.get(keyOf(nm));if(it){it.g=gi;n++}else miss.push(nm)}
+    $('rep').innerHTML='<span class="ok">분류 불러옴</span>: '+n+'명 적용'+(miss.length?', 현재 목록에 없는 이름 '+miss.length+'개('+miss.slice(0,5).join(', ')+(miss.length>5?' …':'')+') 건너뜀':'')+(bad.length?', 알 수 없는 그룹 '+bad.length+'개('+bad.slice(0,3).join(', ')+') 건너뜀':'');render()}
+  catch(x){$('rep').innerHTML='<span class="bad">분류 파일을 읽지 못함: '+x.message+'</span>'}e.target.value=''};
 </script></body></html>

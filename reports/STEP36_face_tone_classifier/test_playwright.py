@@ -46,14 +46,26 @@ async def main():
         for i in await pg.evaluate("ITEMS.map((i,k)=>i.g===2?[i.name,i.pair.name]:null).filter(x=>x)"):names_expected+=i
         chk(sorted(names)==sorted(names_expected),f'청 ZIP에 선택한 3명의 본 파일·짝 파일 {len(names)}개')
         same=all(z.read(n)==open(os.path.join(TMP,n),'rb').read() for n in names);chk(same,'ZIP 안 파일이 원본과 바이트 동일')
-        # 저장/불러오기
+        # 저장/불러오기 (txt)
         async with pg.expect_download() as d2:
             await pg.click('#sv')
-        jp=os.path.join(HERE,'out_groups.json');await (await d2.value).save_as(jp);J=json.load(open(jp));print(len(J['assign']))
-        chk(len(J['assign'])==sum(v for k,v in cnt.items() if k!='0'),f'분류 JSON {len(J["assign"])}명 저장')
+        jp=os.path.join(HERE,'out_groups.txt');await (await d2.value).save_as(jp);T=open(jp,encoding='utf-8-sig').read();print(T[:300])
+        rows=[l for l in T.splitlines() if l and not l.startswith('#')]
+        chk(len(rows)==sum(v for k,v in cnt.items() if k!='0'),f'분류 txt {len(rows)}줄 저장(주석 제외)')
+        chk(all('\t' in l for l in rows) and rows[0].split('\t')[1] in '적청황흑백','줄 형식: 파일이름 탭 그룹')
         await pg.evaluate("ITEMS.forEach(i=>i.g=0);render()")
         await pg.set_input_files('#ld',jp);await pg.wait_for_timeout(400)
-        g=await pg.evaluate("ITEMS.slice(0,8).map(i=>i.g)");chk(g==[1,3,5,2,2,2,4,4],f'JSON 불러오기로 분류 복원 {g}')
+        g=await pg.evaluate("ITEMS.slice(0,8).map(i=>i.g)");chk(g==[1,3,5,2,2,2,4,4],f'txt 불러오기로 분류 복원 {g}')
+        # 손으로 쓴 txt: 대소문자·확장자 없음·쉼표·알 수 없는 그룹·없는 이름
+        hp=os.path.join(HERE,'hand.txt');open(hp,'w',encoding='utf-8').write("# 손으로 쓴 목록\nKAKIHOO\t청\nkisanmi.fsh, 황\nnahyuil.fsh\t보라\nnothere.fsh\t적\n")
+        await pg.evaluate("ITEMS.forEach(i=>i.g=0);render()");await pg.set_input_files('#ld',hp);await pg.wait_for_timeout(400)
+        g=await pg.evaluate("ITEMS.filter(i=>i.g).map(i=>i.name+':'+i.g)");rp=await pg.inner_text('#rep');print(g,rp)
+        chk(g==['kakihoo.fsh:2','kisanmi.fsh:3'],'손으로 쓴 txt(대소문자·확장자 없음·쉼표) 인식')
+        chk('없는 이름 1개' in rp.replace('현재 목록에 없는 이름 1개','없는 이름 1개') and '알 수 없는 그룹 1개' in rp,'없는 이름·알 수 없는 그룹은 건너뛰고 알려 줌')
+        # 예전 JSON도 읽음
+        jj=os.path.join(HERE,'old.json');open(jj,'w').write('{"version":1,"assign":{"kakihoo.fsh":"흑"}}')
+        await pg.evaluate("ITEMS.forEach(i=>i.g=0);render()");await pg.set_input_files('#ld',jj);await pg.wait_for_timeout(300)
+        chk(await pg.evaluate("ITEMS[0].g")==4,'예전 JSON 분류도 불러옴')
         # 원본은 그대로
         chk(all(open(f,'rb').read()==open(os.path.join(TMP,os.path.basename(f)),'rb').read() for f in SRC),'불러온 원본은 바뀌지 않음')
         chk(not errs,'페이지 오류 없음 '+str(errs))
