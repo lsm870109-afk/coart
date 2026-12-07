@@ -7,6 +7,7 @@
 #     sheet : 그림이 4칸x10줄 격자(프레임 40장, 순서 왼→오, 위→아래)
 #     rows  : 그림이 가로 띠 여러 줄(위→아래). --map 으로 프레임 구간을 줄 번호에 연결 (기본 3줄 균등)
 #     single: 가로 띠 1장을 40프레임 전부에 사용(시험용)
+#     compose: 앉은 줄+전원 환호 줄(같은 16명) 2줄만 주면, 원본 곡선(팔 든 정도)에 맞춰 프레임마다 환호 인원을 열 단위로 합성. 옵션 --rows 2 --seated 0 --raised 1 --maxp 16
 #  python3 crowd_tex.py tile <xcrowd3d.viv> <그림.png> <출력.viv>
 #  python3 crowd_tex.py preview <viv> <base N | tile> <출력.png>
 # 분홍(255,0,255 근처)은 투명 처리. 원본 파일은 덮어쓰지 않음.
@@ -52,6 +53,24 @@ def parse_map(s,nf=40,nrow=3):
         rg,r=part.split(':');a,b=(rg.split('-')+[rg])[:2] if '-' in rg else (rg,rg)
         for i in range(int(a),int(b)+1):m[i]=int(r)
     assert None not in m,'--map 이 40프레임 전부를 덮어야 합니다';return m
+ORDER=[10,3,14,7,12,1,16,5,9,13,2,8,15,6,11,4]
+def curve(d,L):
+    v=[]
+    for _,o,sz in L:
+        c,op=dec1555(d[o+sz-FW*FH*2:o+sz],FW,FH);v.append(int(op[:8].sum()))
+    return v
+def compose_frames(path,d,L,sr,rr,maxp,order,tol=70):
+    im=Image.open(path).convert('RGB');W,H=im.size
+    nrow=int(round(H/(W/8))) if False else None
+    import math
+    rows=getattr(compose_frames,'rows',2);h=H//rows;cw=W/16
+    S=im.crop((0,sr*h,W,(sr+1)*h));R=im.crop((0,rr*h,W,(rr+1)*h));v=curve(d,L);vm=max(v);out=[]
+    for i,x in enumerate(v):
+        k=int(round(x/vm*maxp));f=S.copy()
+        for c in order[:k]:
+            x0,x1=round((c-1)*cw),round(c*cw);f.paste(R.crop((x0,0,x1,h)),(x0,0))
+        out.append(to_frame(f))
+    print('프레임별 환호 인원',[int(round(x/vm*maxp)) for x in v]);return out
 def frames_from_image(path,mode,mapstr,rows=None):
     im=Image.open(path).convert('RGB');W,H=im.size;out=[]
     if mode=='sheet':
@@ -75,7 +94,11 @@ def cmd_base(a):
     E,tail=read_viv(open(src,'rb').read());E=[list(x) for x in E];name=f'crowdbase{N}.fsh'
     k=[x[0] for x in E].index(name);d=bytearray(refdec(E[k][1]));L=entries(bytes(d));assert len(L)==40
     rows=int(a[a.index('--rows')+1]) if '--rows' in a else None
-    fr=frames_from_image(img,mode,mapstr,rows)
+    if mode=='compose':
+        compose_frames.rows=rows or 2;sr=int(a[a.index('--seated')+1]) if '--seated' in a else 0;rr=int(a[a.index('--raised')+1]) if '--raised' in a else 1
+        maxp=int(a[a.index('--maxp')+1]) if '--maxp' in a else 16
+        fr=compose_frames(img,d,L,sr,rr,maxp,ORDER)
+    else:fr=frames_from_image(img,mode,mapstr,rows)
     for (nm,off,sz),(col,op) in zip(L,fr):
         c=d[off+24:off+32];w,h=struct.unpack('<II',c);assert (w,h)==(FW,FH) and d[off]==0x7e and sz==32+FW*FH*2,(nm,w,h,sz)
         d[off+sz-FW*FH*2:off+sz]=enc1555(col,op)
