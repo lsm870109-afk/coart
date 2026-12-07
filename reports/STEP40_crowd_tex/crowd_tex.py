@@ -19,9 +19,13 @@ from fshdump import entries
 from PIL import Image
 FW,FH=256,32
 def keyed(im,tol=70):
-    a=np.asarray(im.convert('RGB')).astype(np.int32)
-    mag=(np.abs(a[...,0]-255)<tol)&(a[...,1]<tol+20)&(np.abs(a[...,2]-255)<tol)
-    return a.astype(np.float64),(~mag).astype(np.float64)
+    """분홍 배경 판정. 가장자리 보라색 테두리(JPEG 번짐)까지 배경으로 보고, 불투명 영역을 1픽셀 깎아 테두리 제거."""
+    from scipy import ndimage as ndi
+    a=np.asarray(im.convert('RGB')).astype(np.int32);r,g,b=a[...,0],a[...,1],a[...,2]
+    mag=(np.abs(r-255)<tol)&(g<tol+20)&(np.abs(b-255)<tol)
+    mag|=((r-g)>25)&((b-g)>25)&(np.abs(r-b)<70)
+    opaque=ndi.binary_erosion(~mag,iterations=1)
+    return a.astype(np.float64),opaque.astype(np.float64)
 def to_frame(src,tol=70):
     """고해상도 조각 -> 256x32 (불투명 가중 평균으로 축소해 분홍 테두리 제거), 알파 1비트"""
     rgb,al=keyed(src,tol);h,w=al.shape
