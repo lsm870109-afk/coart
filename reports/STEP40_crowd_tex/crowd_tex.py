@@ -3,7 +3,7 @@
 #  tile : xcrowd3d.viv 의 crowd3d.fsh crowdtile(512x256, RGB565)에 그림 넣기
 #  preview : 넣은 결과를 게임 실제 크기로 다시 읽어 PNG로 저장
 # 사용:
-#  python3 crowd_tex.py base <xcrowd.viv> <N 1~4> <그림.png> <출력.viv> [--mode sheet|rows|single] [--map 0-11:0,12-27:1,28-39:2]
+#  python3 crowd_tex.py base <xcrowd.viv> <N 1~4> <그림.png> <출력.viv> [--mode sheet|rows|single] [--rows 줄수] [--map 0-11:0,12-14:1,15-27:2,28-28:3,29-39:4]
 #     sheet : 그림이 4칸x10줄 격자(프레임 40장, 순서 왼→오, 위→아래)
 #     rows  : 그림이 가로 띠 여러 줄(위→아래). --map 으로 프레임 구간을 줄 번호에 연결 (기본 3줄 균등)
 #     single: 가로 띠 1장을 40프레임 전부에 사용(시험용)
@@ -52,14 +52,14 @@ def parse_map(s,nf=40,nrow=3):
         rg,r=part.split(':');a,b=(rg.split('-')+[rg])[:2] if '-' in rg else (rg,rg)
         for i in range(int(a),int(b)+1):m[i]=int(r)
     assert None not in m,'--map 이 40프레임 전부를 덮어야 합니다';return m
-def frames_from_image(path,mode,mapstr):
+def frames_from_image(path,mode,mapstr,rows=None):
     im=Image.open(path).convert('RGB');W,H=im.size;out=[]
     if mode=='sheet':
         cw,ch=W/4,H/10
         for i in range(40):
             x,y=(i%4)*cw,(i//4)*ch;out.append(to_frame(im.crop((round(x),round(y),round(x+cw),round(y+ch)))))
     else:
-        nrow=1 if mode=='single' else int(round(H/(W/8)))
+        nrow=1 if mode=='single' else (rows or int(round(H/(W/8))))
         rows=[to_frame(im.crop((0,round(r*H/nrow),W,round((r+1)*H/nrow)))) for r in range(nrow)]
         m=[0]*40 if mode=='single' else parse_map(mapstr,40,nrow)
         out=[rows[m[i]] for i in range(40)]
@@ -74,7 +74,8 @@ def cmd_base(a):
     if '--map' in a:mapstr=a[a.index('--map')+1]
     E,tail=read_viv(open(src,'rb').read());E=[list(x) for x in E];name=f'crowdbase{N}.fsh'
     k=[x[0] for x in E].index(name);d=bytearray(refdec(E[k][1]));L=entries(bytes(d));assert len(L)==40
-    fr=frames_from_image(img,mode,mapstr)
+    rows=int(a[a.index('--rows')+1]) if '--rows' in a else None
+    fr=frames_from_image(img,mode,mapstr,rows)
     for (nm,off,sz),(col,op) in zip(L,fr):
         c=d[off+24:off+32];w,h=struct.unpack('<II',c);assert (w,h)==(FW,FH) and d[off]==0x7e and sz==32+FW*FH*2,(nm,w,h,sz)
         d[off+sz-FW*FH*2:off+sz]=enc1555(col,op)
