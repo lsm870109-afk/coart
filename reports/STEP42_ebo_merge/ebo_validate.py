@@ -22,6 +22,14 @@ def validate(new,old,changed):
             if not okk or int(idx.max())>=n:print(' 모양',k,'변경: 크기비/인덱스 범위 이상');ok=False
         elif not(n==m and np.array_equal(p,po) and np.array_equal(uv,uvo) and np.array_equal(idx,io)):print(' 모양',k,'변하지 않아야 하는데 달라짐');ok=False
     n,bad=check(new);print('정보 구역 위치 검사: 모양',n,'불일치',len(bad));ok&=not bad
+    # 정보 구역 안 자기 위치 값(0xac,0xd0,0x110)이 그 구역 안을 가리키는지
+    ch=e['chunks'];bad2=0
+    for k in range(len(ch)//3):
+        c=ch[3*k]
+        for fo in(0xac,0xd0,0x110):
+            vv=U(new,c['off']+fo)
+            if not(c['off']<=vv<c['off']+c['size']):bad2+=1
+    print('정보 구역 자기 위치 값 어긋남',bad2);ok&=(bad2==0)
     a24,a28=targets(old);b24,b28=targets(new);d=0
     for x,y in zip(a24+a28,b24+b28):
         if x is None or y is None or x[0]!=y[0] or (x[1]!=y[1] and x[0]%3!=2):d+=1

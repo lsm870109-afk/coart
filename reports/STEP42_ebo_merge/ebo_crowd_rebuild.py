@@ -60,6 +60,11 @@ def build(e,shapes,tail,u_old):
                 for k in range(4):P(out,go+o+4+4*k,sabs[k])
                 P(out,go+o+20,n);P(out,go+o+24,len(s['idx'])//2-2);P(out,go+o+28,pabs);break
         assert found,'정보 구역에서 위치 묶음을 못 찾음 (모양 %d)'%si
+        # 정보 구역 안의 자기 자신을 가리키는 절대 위치(0xac,0xd0,0x110): 구역이 옮겨 가면 같이 이동
+        old_abs=oldch[3*si]['off']
+        for fo in(0xac,0xd0,0x110):
+            v=U(info,fo);assert old_abs<=v<old_abs+len(info),(si,hex(fo),v)
+            P(out,go+fo,v-old_abs+info_abs)
         out.extend(d)
     chunks_end=len(out)
     # 옛 위치 → 새 위치 지도
