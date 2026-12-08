@@ -14,3 +14,6 @@
 
 ## 분할 횟수 시험 (둥글기 0.5 고정)
 `crowd_head_subdiv.py`에 6번째 인자(분할 횟수)를 추가. `xcrowd3d_subdiv_levels.zip`: 분할1회/2회/3회 (머리 삼각형 모양당 약 43→172→690→2,750). 분할1회는 앞서 열린 subdiv0.5와 바이트 동일. 2·3회는 검증(ebo_validate) 통과, 게임 결과는 미확인.
+
+## lodB만 분할 (머리1.8·다리0.7·둥글기0.5·분할2회)
+lodC는 분할 없이 머리·다리 배율만 적용. ebo_validate 통과, 게임 결과 미확인. `crowd_head_subdiv.py` 7번째 인자 `lodB만`.

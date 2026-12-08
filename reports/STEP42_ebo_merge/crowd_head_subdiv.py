@@ -1,5 +1,5 @@
 # 관중 머리를 점·면을 늘려(삼각형 1개 → 4개) 타원체에 맞춰 둥글게 만든 xcrowd3d.viv 복사본. 원본 무수정.
-# 사용: python3 crowd_head_subdiv.py <원본 xcrowd3d.viv> <둥글기 0~1> <머리배율> <다리배율> <출력 viv>
+# 사용: python3 crowd_head_subdiv.py <원본 xcrowd3d.viv> <둥글기 0~1> <머리배율> <다리배율> <출력 viv> [분할횟수] [lodB만]
 import sys,os,struct,numpy as np
 from viv import read_viv,build_viv
 from refpack import refdec
@@ -53,12 +53,13 @@ def rebuild_ebo(u,s,levels=1):
     print('  모양',len(sh),'분할',levels,'회 머리 삼각형',hn,'→',hn*4**levels,'추가된 점',nn)
     return build(e,sh,t,u)
 if __name__=='__main__':
-    src,s,hs,ls,out=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];LV=int(sys.argv[6]) if len(sys.argv)>6 else 1
+    src,s,hs,ls,out=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];LV=int(sys.argv[6]) if len(sys.argv)>6 else 1;BONLY=len(sys.argv)>7 and sys.argv[7]=='lodB만'
     assert os.path.abspath(src)!=os.path.abspath(out),'원본을 덮어쓰지 않습니다'
     raw=open(src,'rb').read();E,tail=read_viv(raw);E=[list(x) for x in E]
     for x in E:
         if x[0] in('crowd3d__lodB.ebo','crowd3d__lodC.ebo'):
             u=refdec(x[1]) if x[1][:2]==b'\x10\xfb' else x[1]
             if hs!=1 or ls!=1:u,_=edit(u,hs,ls)
+            if BONLY and x[0].endswith('lodC.ebo'):print(x[0],'분할 없이 머리·다리 배율만');x[1]=refcompress(u);continue
             print(x[0]);nu=rebuild_ebo(u,s,LV);x[1]=refcompress(nu)
     open(out,'wb').write(build_viv([tuple(x) for x in E],tail));print('저장',out)
