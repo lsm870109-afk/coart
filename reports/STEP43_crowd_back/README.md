@@ -17,3 +17,6 @@
 
 ## lodB만 분할 (머리1.8·다리0.7·둥글기0.5·분할2회)
 lodC는 분할 없이 머리·다리 배율만 적용. ebo_validate 통과, 게임 결과 미확인. `crowd_head_subdiv.py` 7번째 인자 `lodB만`.
+
+## 원통/혼합 투영 (CROWD_SHAPE=cyl|mix, 기본 ell)
+cyl=가로(x,y)만 타원 단면에 붙임(수직축 유지), mix=타원체와 원통의 평균. 시험 파일 `xcrowd3d_cyl_mix_tests.zip`: cyl/mix × 분할2·3회, 둥글기1.0·머리1.8·다리0.7·lodB만. 구조 검사 통과, 게임 결과 미확인.

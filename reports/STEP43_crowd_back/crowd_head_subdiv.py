@@ -22,12 +22,17 @@ def stripify(tris):
         if L%2==0:out+=[cp,a,a,b,c]
         else:out+=[cp,b,b,a,c]
     return out
+import os
+SHAPE=os.environ.get('CROWD_SHAPE','ell')   # ell=타원체(기본) / cyl=원통 / mix=반반
 def subdivide_head(pos,uv,col,idx,hs_mask,s,levels=1):
     tris=decode_strip(idx);P=[list(p) for p in pos.astype(np.float64)];UV=[list(x) for x in uv.astype(np.float64)];C=[bytes(col[4*i:4*i+4]) for i in range(len(pos))]
     hv=set(np.nonzero(hs_mask)[0].tolist());head_t=[t for t in tris if all(v in hv for v in t)];other=[t for t in tris if not all(v in hv for v in t)]
     Hp=np.array([P[v] for v in sorted(hv)]);c=Hp.mean(0);a=(Hp.max(0)-Hp.min(0))/2*0.9
     def proj(p):
-        p=np.array(p);d=(p-c)/a;r=np.linalg.norm(d);t=c+a*d/r if r>1e-9 else p;return (p+(t-p)*s).tolist()
+        p=np.array(p);d=(p-c)/a;r=np.linalg.norm(d);te=c+a*d/r if r>1e-9 else p
+        r2=np.linalg.norm(d[:2]);tc=p.copy()                      # 원통: 수직축(z)은 두고 가로(x,y)만 타원 단면에 붙임
+        if r2>1e-9:tc[:2]=c[:2]+a[:2]*d[:2]/r2
+        t={'ell':te,'cyl':tc,'mix':(te+tc)/2}[SHAPE];return (p+(t-p)*s).tolist()
     for v in hv:P[v]=proj(P[v])           # 기존 머리 점도 타원체 쪽으로
     orig=None
     def mp(u,v):
