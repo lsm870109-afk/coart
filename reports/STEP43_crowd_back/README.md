@@ -20,3 +20,6 @@ lodC는 분할 없이 머리·다리 배율만 적용. ebo_validate 통과, 게�
 
 ## 원통/혼합 투영 (CROWD_SHAPE=cyl|mix, 기본 ell)
 cyl=가로(x,y)만 타원 단면에 붙임(수직축 유지), mix=타원체와 원통의 평균. 시험 파일 `xcrowd3d_cyl_mix_tests.zip`: cyl/mix × 분할2·3회, 둥글기1.0·머리1.8·다리0.7·lodB만. 구조 검사 통과, 게임 결과 미확인.
+
+## 직접 깎은 머리로 교체 (crowd_head_replace.py)
+`python3 crowd_head_replace.py <원본 xcrowd3d.viv> <머리.obj> <다리배율> <머리크기보정> <출력 viv> [+y|-y]` — 78개 모양(lodB)의 머리 점·면을 OBJ 머리로 바꿈. 위치는 기존 머리 중심·아랫면, 방향은 기존 머리 UV 기울기, 크기는 기존 머리×1.8×0.9 타원체 부피에 맞춤(배율 1.13). UV는 OBJ의 것이 아니라 얼굴 칸에 정면 평면 투영. lodC는 머리 1.8·다리 배율만. ebo_validate 통과, 게임 결과 미확인. 다리 0.7을 쓰면 발 아래 가는 삼각형이 보임(다리 마스크가 신발 점을 놓침, 기존 동작).
