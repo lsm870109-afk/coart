@@ -29,7 +29,7 @@ def replace_shape(x,V,F,hscale,front_sign):
     R=np.array([[np.cos(th),-np.sin(th),0],[np.sin(th),np.cos(th),0],[0,0,1]])
     # 크기: 기존 머리(×1.8, 타원체 0.9) 부피에 맞춤
     od=(H.max(0)-H.min(0));vol_t=np.prod(od*1.8*0.9)*hscale;vol_o=np.prod(V.max(0)-V.min(0));s=(vol_t/vol_o)**(1/3)
-    c0=np.array([(V[:,0].min()+V[:,0].max())/2,(V[:,1].min()+V[:,1].max())/2,V[:,2].min()]);W=((V-c0)*s)@R.T+np.array([hc[0],hc[1],zmin-0.02])
+    ZS=float(os.environ.get('HEAD_Z','1'));c0=np.array([(V[:,0].min()+V[:,0].max())/2,(V[:,1].min()+V[:,1].max())/2,V[:,2].min()]);W=((V-c0)*s*np.array([1,1,ZS]))@R.T+np.array([hc[0],hc[1],zmin-0.02])
     # 정면 평면 투영 UV: 가로(OBJ x)·세로(z)를 얼굴 칸에 매핑
     # 목 조각(열린 모서리 위쪽)은 얼굴 칸에서 빼고, 머리 본체만 얼굴 칸 전체에 투영(목 조각은 칸 맨 아래 줄)
     zr=V[sorted(NECK)][:,2].max() if NECK else V[:,2].min()
