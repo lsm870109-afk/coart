@@ -1,5 +1,5 @@
 # 관중 78개 모양의 머리를 직접 깎은 OBJ 머리로 교체한 xcrowd3d.viv 복사본. 원본 무수정.
-# 사용: python3 crowd_head_replace.py <원본 xcrowd3d.viv> <머리.obj> <다리배율> <머리크기보정> <출력 viv> [앞방향 +y|-y]
+# 사용: python3 crowd_head_replace.py <원본 xcrowd3d.viv> <머리.obj> <다리배율> <머리크기보정> <출력 viv> [얼굴 방향 부호: 기본 -1(기존 얼굴 점이 향하는 쪽), +y 지정 시 반대]
 # 머리 위치: 기존 머리 점의 중심·아랫면. 방향: 기존 머리 UV 기울기로 얼굴 향하는 축을 구함. UV: 얼굴 칸에 정면 평면 투영(OBJ의 UV는 쓰지 않음).
 import sys,os,numpy as np
 from viv import read_viv,build_viv
@@ -33,7 +33,7 @@ def replace_shape(x,V,F,hscale,front_sign):
     # 정면 평면 투영 UV: 가로(OBJ x)·세로(z)를 얼굴 칸에 매핑
     # 목 조각(열린 모서리 위쪽)은 얼굴 칸에서 빼고, 머리 본체만 얼굴 칸 전체에 투영(목 조각은 칸 맨 아래 줄)
     zr=V[sorted(NECK)][:,2].max() if NECK else V[:,2].min()
-    top=V[:,2].max();L=(V[:,0]-V[:,0].min())/(V[:,0].max()-V[:,0].min());Hh=np.clip((top-V[:,2])/(top-zr),0,1)
+    top=V[:,2].max();L=1-(V[:,0]-V[:,0].min())/(V[:,0].max()-V[:,0].min());Hh=np.clip((top-V[:,2])/(top-zr),0,1)
     NU=np.c_[0.002+L*0.067,0.502+Hh*0.145]
     # 면 방향: 기존 머리면이 바깥(중심에서 멀어지는 쪽)인지 새 머리도 같게
     def orient(P,T,c):
@@ -55,7 +55,7 @@ def replace_shape(x,V,F,hscale,front_sign):
     x['pos']=np.array(P,'<f4').tobytes();x['uv']=np.array(U,'<f4').tobytes();x['col']=b''.join(C);x['idx']=np.array(stripify(allt),'<u2').tobytes()
     return len(P)-n,s
 if __name__=='__main__':
-    src,obj,ls,hscale,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];fs=-1 if (len(sys.argv)>6 and sys.argv[6]=='-y') else 1
+    src,obj,ls,hscale,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];fs=1 if (len(sys.argv)>6 and sys.argv[6]=='+y') else -1
     assert os.path.abspath(src)!=os.path.abspath(out)
     V,F=load_obj(obj)
     from collections import Counter
