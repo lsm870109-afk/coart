@@ -21,7 +21,9 @@ def load_obj(f):
 NECK=set()
 def replace_shape(x,V,F,hscale,front_sign):
     n=len(x['pos'])//12;pos=np.frombuffer(x['pos'],'<f4').reshape(n,3).astype(np.float64);uv=np.frombuffer(x['uv'],'<f4').reshape(n,2).astype(np.float64)
-    col=x['col'];hm,_=masks(pos.astype('<f4'),uv.astype('<f4'));hv=set(np.nonzero(hm)[0].tolist())
+    col=x['col'];hm,_=masks(pos.astype('<f4'),uv.astype('<f4'))
+    hm=hm|((uv[:,0]<0.0745)&(uv[:,1]>0.495)&(uv[:,1]<0.66)&(pos[:,2]>0.45*pos[:,2].max()))   # 얼굴 칸 가장자리(u 0.07~0.0745) 점도 머리로
+    hv=set(np.nonzero(hm)[0].tolist())
     tris=decode_strip(np.frombuffer(x['idx'],'<u2'));head_t=[t for t in tris if all(v in hv for v in t)];other=[t for t in tris if not all(v in hv for v in t)]
     H=pos[hm];hc=H.mean(0);zmin=H[:,2].min()
     X=np.c_[H,np.ones(len(H))];cu=np.linalg.lstsq(X,uv[hm,0],rcond=None)[0][:3];a=cu[:2]/np.linalg.norm(cu[:2])   # u가 커지는 가로축
