@@ -17,6 +17,7 @@ def load_obj(f):
             ids=[int(a.split('/')[0])-1 for a in t[1:]]
             for i in range(1,len(ids)-1):F.append((ids[0],ids[i],ids[i+1]))
     return np.array(v),F
+NECK=set()
 def replace_shape(x,V,F,hscale,front_sign):
     n=len(x['pos'])//12;pos=np.frombuffer(x['pos'],'<f4').reshape(n,3).astype(np.float64);uv=np.frombuffer(x['uv'],'<f4').reshape(n,2).astype(np.float64)
     col=x['col'];hm,_=masks(pos.astype('<f4'),uv.astype('<f4'));hv=set(np.nonzero(hm)[0].tolist())
@@ -30,7 +31,9 @@ def replace_shape(x,V,F,hscale,front_sign):
     od=(H.max(0)-H.min(0));vol_t=np.prod(od*1.8*0.9)*hscale;vol_o=np.prod(V.max(0)-V.min(0));s=(vol_t/vol_o)**(1/3)
     c0=np.array([(V[:,0].min()+V[:,0].max())/2,(V[:,1].min()+V[:,1].max())/2,V[:,2].min()]);W=((V-c0)*s)@R.T+np.array([hc[0],hc[1],zmin-0.02])
     # 정면 평면 투영 UV: 가로(OBJ x)·세로(z)를 얼굴 칸에 매핑
-    L=(V[:,0]-V[:,0].min())/(V[:,0].max()-V[:,0].min());Hh=(V[:,2].max()-V[:,2])/(V[:,2].max()-V[:,2].min())
+    # 목 조각(열린 모서리 위쪽)은 얼굴 칸에서 빼고, 머리 본체만 얼굴 칸 전체에 투영(목 조각은 칸 맨 아래 줄)
+    zr=V[sorted(NECK)][:,2].max() if NECK else V[:,2].min()
+    top=V[:,2].max();L=(V[:,0]-V[:,0].min())/(V[:,0].max()-V[:,0].min());Hh=np.clip((top-V[:,2])/(top-zr),0,1)
     NU=np.c_[0.002+L*0.067,0.502+Hh*0.145]
     # 면 방향: 기존 머리면이 바깥(중심에서 멀어지는 쪽)인지 새 머리도 같게
     def orient(P,T,c):
@@ -51,7 +54,13 @@ def replace_shape(x,V,F,hscale,front_sign):
 if __name__=='__main__':
     src,obj,ls,hscale,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]),sys.argv[5];fs=-1 if (len(sys.argv)>6 and sys.argv[6]=='-y') else 1
     assert os.path.abspath(src)!=os.path.abspath(out)
-    V,F=load_obj(obj);E,tail=read_viv(open(src,'rb').read());E=[list(x) for x in E]
+    V,F=load_obj(obj)
+    from collections import Counter
+    c=Counter()
+    for a_,b_,c_ in F:
+        for p_,q_ in((a_,b_),(b_,c_),(c_,a_)):c[tuple(sorted((p_,q_)))]+=1
+    NECK.update({i_ for e_,k_ in c.items() if k_==1 for i_ in e_});print('목 열린 점',len(NECK))
+    E,tail=read_viv(open(src,'rb').read());E=[list(x) for x in E]
     for x in E:
         if x[0] not in('crowd3d__lodB.ebo','crowd3d__lodC.ebo'):continue
         u=refdec(x[1]) if x[1][:2]==b'\x10\xfb' else x[1]
