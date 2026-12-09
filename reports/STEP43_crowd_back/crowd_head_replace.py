@@ -8,6 +8,7 @@ from refpack_enc import refcompress
 from ebo_crowd_rebuild import split_model,build
 from crowd_parts import masks,edit
 from crowd_head_subdiv import decode_strip,stripify
+from bbox_fix import fix_bbox
 def load_obj(f):
     v=[];F=[]
     for l in open(f):
@@ -67,8 +68,8 @@ if __name__=='__main__':
     for x in E:
         if x[0] not in('crowd3d__lodB.ebo','crowd3d__lodC.ebo'):continue
         u=refdec(x[1]) if x[1][:2]==b'\x10\xfb' else x[1]
-        if x[0].endswith('lodC.ebo'):u,_=edit(u,1.8,ls);x[1]=refcompress(u);print('lodC: 머리 1.8·다리',ls);continue
+        if x[0].endswith('lodC.ebo'):u,_=edit(u,1.8,ls);u=fix_bbox(u);x[1]=refcompress(u);print('lodC: 머리 1.8·다리',ls);continue
         u,_=edit(u,1.0,ls);e,sh,t=split_model(u);ds=[]
         for k,s_ in enumerate(sh):d,sc=replace_shape(s_,V,F,hscale,fs);ds.append(d)
-        print('lodB 모양',len(sh),'점 변화',min(ds),'~',max(ds),'크기배율',round(sc,3));nu=build(e,sh,t,u);x[1]=refcompress(nu)
+        print('lodB 모양',len(sh),'점 변화',min(ds),'~',max(ds),'크기배율',round(sc,3));nu=fix_bbox(build(e,sh,t,u));x[1]=refcompress(nu)
     open(out,'wb').write(build_viv([tuple(x) for x in E],tail));print('저장',out)
