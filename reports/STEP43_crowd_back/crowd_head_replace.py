@@ -43,6 +43,9 @@ def replace_shape(x,V,F,hscale,front_sign):
         return sgn
     so=orient(pos,head_t,hc);Fn=list(F)
     if so*orient(W,Fn,W.mean(0))<0:Fn=[(a_,c_,b_) for a_,b_,c_ in Fn]
+    W_=os.environ.get('HEAD_WIND','')
+    if W_=='flip':Fn=[(a_,c_,b_) for a_,b_,c_ in Fn]
+    if W_=='both':Fn=Fn+[(a_,c_,b_) for a_,b_,c_ in Fn]
     used=sorted({v for t in other for v in t});remap={v:i for i,v in enumerate(used)}
     P=[pos[v] for v in used];U=[uv[v] for v in used];C=[bytes(col[4*v:4*v+4]) for v in used]
     ccol=bytes(np.mean([np.frombuffer(bytes(col[4*v:4*v+4]),'u1') for v in hv],0).astype('u1'));base=len(P)
