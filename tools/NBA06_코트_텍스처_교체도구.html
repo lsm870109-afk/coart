@@ -62,7 +62,7 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chk);border-radius:8px;
 <h2>3. 이미지 교체 <span id="selInfo" class="mu" style="font-weight:400;font-size:13px"></span></h2>
 <div class="row">
  <input type="file" id="imgFile" accept="image/*">
- <label>방식 <select id="mode"><option value="replace">전체 교체 (배경색 위에 이미지)</option><option value="overlay">원본 위에 합성 (로고 얹기)</option><option value="light">조명맵 만들기 (핀조명·비네트)</option></select></label>
+ <label>방식 <select id="mode"><option value="replace">전체 교체 (배경색 위에 이미지)</option><option value="overlay">원본 위에 합성 (로고 얹기)</option><option value="light">경기장 조명맵 만들기</option><option value="bloom">블룸 조정 (lblo1 전용)</option></select></label>
  <label>맞춤 <select id="fit"><option value="cover">꽉 채움(잘림)</option><option value="contain">전체 보이게(여백)</option><option value="stretch">늘이기</option></select></label>
  <label>배경 <input type="color" id="bg" value="#5c6676"></label>
  <button class="sec" id="btnAvg" title="원본 평균색으로 배경 설정">원본 평균색</button>
@@ -74,7 +74,11 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chk);border-radius:8px;
  <div><label>세로 위치 <span id="vOy">0</span>%</label><input type="range" id="offy" min="-100" max="100" value="0"></div>
  <div><label>채도 <span id="vSat">100</span>%</label><input type="range" id="sat" min="0" max="200" value="100"></div>
  <div><label>밝기 <span id="vBri">100</span>%</label><input type="range" id="bri" min="40" max="160" value="100"></div>
+ <div><label>명암 대비 <span id="vCon">100</span>%</label><input type="range" id="con" min="50" max="160" value="100"></div>
+ <div><label>감마 <span id="vGam">100</span>%</label><input type="range" id="gam" min="60" max="150" value="100"></div>
 </div>
+<div class="row"><button class="sec" id="pCrowd">관중석 자연톤</button><button class="sec" id="pDark">배경 톤다운</button><button class="sec" id="pReset">색조 초기화</button><span class="mu">관중석 FSH 텍스처를 직접 선택한 뒤 적용</span></div>
+<div id="bloomCtl" hidden class="warn" style="margin:8px 0"><b>블룸 텍스처 조정</b> — lblo1의 RGB 밝기만 조절하고 원본 알파 채널은 보존해. 작은 텍스처는 게임에서 보이는 효과가 제한적일 수 있고, 인게임 결과는 미검증이야.<div class="ctl"><div><label>블룸 강도 <span id="vBloom">100</span>%</label><input type="range" id="bloomPower" min="0" max="200" value="100"></div></div></div>
 <div id="lightCtl" hidden class="warn" style="margin:8px 0">
  <b>조명맵 만들기</b> — 코트 위의 <b>밝기 지도</b>(흑백 그림)를 직접 그립니다. 흰색에 가까울수록 밝고 검정일수록 어둡습니다.
  <b>추정:</b> 게임이 이 그림을 코트 바닥에 곱해서 가운데는 밝게, 가장자리는 어둡게 보이게 합니다(게임 적용 방식은 아직 확인되지 않음).
@@ -83,6 +87,7 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--chk);border-radius:8px;
   <button class="sec" id="pOrig" title="원본과 같은 사각 비네트, 가장자리만 약간 밝게">원본 느낌(가장자리 밝게)</button>
   <button class="sec" id="pPin" title="타원 스포트라이트, 바깥은 어둡게">핀조명</button>
   <button class="sec" id="pFlat" title="전체 균일">균일</button>
+  <button class="sec" id="pArena">경기장 명암</button>
   <label>모양 <select id="lshape"><option value="rect">사각</option><option value="ell">타원(원형)</option></select></label>
  </div>
  <div class="ctl">
@@ -335,14 +340,16 @@ function enc565(rgba,w,h){
 function encMips(rgba,w,h,levels,code){
   const parts=[];let cur=rgba,cw=w,ch=h,tot=0;
   for(let i=0;i<levels;i++){
-    const b=code===0x60?encDXT1(cur,cw,ch,1):code===0x61?encDXT1(cur,cw,ch,3):enc565(cur,cw,ch);
+    const b=code===0x60?encDXT1(cur,cw,ch,1):code===0x61?encDXT1(cur,cw,ch,3):code===0x7d?enc32(cur,cw,ch):enc565(cur,cw,ch);
     parts.push(b);tot+=b.length;const n=boxDown(cur,cw,ch);cur=n.rgba;cw=n.w;ch=n.h;
   }
   const out=new Uint8Array(tot);let p=0;for(const b of parts){out.set(b,p);p+=b.length;}return out;
 }
 const EDITABLE=[0x60,0x61,0x78];
+function canEdit(e){return EDITABLE.includes(e.code)||(e.code===0x7d&&e.name.toLowerCase()==="lblo1");}
+function enc32(rgba,w,h){const out=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++){out[i*4]=rgba[i*4+2];out[i*4+1]=rgba[i*4+1];out[i*4+2]=rgba[i*4];out[i*4+3]=rgba[i*4+3];}return out;}
 function replaceTex(fsh,e,rgba){
-  if(!EDITABLE.includes(e.code)) throw new Error(e.name+': 교체할 수 없는 형식입니다 ('+hex(e.code)+')');
+  if(!canEdit(e)) throw new Error(e.name+': 교체할 수 없는 형식입니다 ('+hex(e.code)+')');
   const nu=encMips(rgba,e.w,e.h,e.levels,e.code),oldLen=e.size-32;
   if(oldLen<nu.length||oldLen-nu.length>64) throw new Error(e.name+': 데이터 크기가 맞지 않습니다 ('+nu.length+' / '+oldLen+')');
   const out=fsh.slice();out.set(nu,e.off+32); /* 뒤쪽 부가 바이트는 원본 그대로 유지 */
@@ -393,7 +400,7 @@ function renderList(){
     const cv=document.createElement('canvas');const px=decodeTex(F.bytes,e);
     if(px){cv.width=e.w;cv.height=e.h;cv.getContext('2d').putImageData(new ImageData(px,e.w,e.h),0,0);}
     else{cv.width=8;cv.height=8;}
-    const ok=EDITABLE.includes(e.code)&&px;if(!ok)div.classList.add('ro');
+    const ok=canEdit(e)&&px;if(!ok)div.classList.add('ro');
     div.appendChild(cv);
     const t=document.createElement('div');t.innerHTML=`<b>${e.name}</b><br>${e.w}×${e.h} ${FORMAT[e.code]||hex(e.code)}${ok?'':' · 보기만'}<br><span class="mu">${F.entry}</span>`;
     div.appendChild(t);
@@ -409,15 +416,17 @@ function select(F,e,div){
   document.querySelectorAll('.th.sel').forEach(x=>x.classList.remove('sel'));div.classList.add('sel');
   const px=decodeTex(F.bytes,e);
   S.cur={F,e,orig:px};S.img=null;$('imgFile').value='';
-  const canEdit=EDITABLE.includes(e.code)&&px;
+  const editable=canEdit(e)&&px;
   $('edCard').hidden=false;
-  $('selInfo').textContent=`${F.entry} / ${e.name} · ${e.w}×${e.h} · ${FORMAT[e.code]||hex(e.code)} · 밉맵 ${e.levels}단계`+(canEdit?'':' · 이 형식은 교체할 수 없습니다');
-  $('btnAdd').disabled=!canEdit;
+  $('selInfo').textContent=`${F.entry} / ${e.name} · ${e.w}×${e.h} · ${FORMAT[e.code]||hex(e.code)} · 밉맵 ${e.levels}단계`+(editable?'':' · 이 형식은 교체할 수 없습니다');
+  $('btnAdd').disabled=!editable;
+  $('mode').querySelector('option[value="bloom"]').disabled=!(e.code===0x7d&&e.name.toLowerCase()==='lblo1');
+  $('bloomCtl').hidden=!(e.code===0x7d&&e.name.toLowerCase()==='lblo1');
   const w=e.w,h=e.h;for(const id of ['cSrc','cDst']){$(id).width=w;$(id).height=h;}
   if(px)$('cSrc').getContext('2d').putImageData(new ImageData(px,w,h),0,0);
   const avg=[0,0,0];if(px){for(let i=0;i<px.length;i+=4)for(let c=0;c<3;c++)avg[c]+=px[i+c];for(let c=0;c<3;c++)avg[c]=Math.round(avg[c]/(px.length/4));$('bg').value='#'+avg.map(v=>v.toString(16).padStart(2,'0')).join('');}
   S.cur.avg=$('bg').value;
-  $('mode').value='replace';lightUI();$('fit').value='cover';$('scale').value=100;$('offx').value=0;$('offy').value=0;$('sat').value=100;$('bri').value=100;
+  $('mode').value='replace';lightUI();$('fit').value='cover';$('scale').value=100;$('offx').value=0;$('offy').value=0;$('sat').value=100;$('bri').value=100;$('con').value=100;$('gam').value=100;$('bloomPower').value=100;
   S.flat=false;redraw();$('edCard').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 $('imgFile').onchange=async ev=>{
@@ -428,13 +437,16 @@ $('imgFile').onchange=async ev=>{
 };
 $('btnFlat').onclick=()=>{S.flat=true;S.img=null;$('imgFile').value='';$('mode').value='replace';redraw();};
 $('btnAvg').onclick=()=>{if(S.cur){$('bg').value=S.cur.avg;redraw();}};
-const LIGHTP={orig:['rect',130,90,100,50],pin:['ell',145,105,110,0],flat:['rect',130,130,100,50]};
+const LIGHTP={orig:['rect',130,90,100,50],pin:['ell',145,105,110,0],flat:['rect',130,130,100,50],arena:['ell',155,85,108,0]};
 function lightUI(){$('lightCtl').hidden=$('mode').value!=='light';for(const [a,b] of [['lc','vLc'],['le','vLe'],['lr','vLr'],['lf','vLf']])$(b).textContent=$(a).value;}
 function setPreset(k){const q=LIGHTP[k];$('mode').value='light';$('lshape').value=q[0];$('lc').value=q[1];$('le').value=q[2];$('lr').value=q[3];$('lf').value=q[4];lightUI();redraw();}
-$('pOrig').onclick=()=>setPreset('orig');$('pPin').onclick=()=>setPreset('pin');$('pFlat').onclick=()=>setPreset('flat');
+$('pOrig').onclick=()=>setPreset('orig');$('pPin').onclick=()=>setPreset('pin');$('pFlat').onclick=()=>setPreset('flat');$('pArena').onclick=()=>setPreset('arena');
+$('pCrowd').onclick=()=>{$('sat').value=88;$('bri').value=94;$('con').value=108;$('gam').value=96;redraw();};
+$('pDark').onclick=()=>{$('sat').value=82;$('bri').value=82;$('con').value=106;$('gam').value=92;redraw();};
+$('pReset').onclick=()=>{$('sat').value=100;$('bri').value=100;$('con').value=100;$('gam').value=100;$('bloomPower').value=100;redraw();};
 for(const id of ['lc','le','lr','lf','lshape'])$(id).oninput=()=>{lightUI();redraw();};
-for(const id of ['mode','fit','bg','scale','offx','offy','sat','bri'])$(id).oninput=()=>{
-  lightUI();
+for(const id of ['mode','fit','bg','scale','offx','offy','sat','bri','con','gam','bloomPower'])$(id).oninput=()=>{
+  lightUI();$('bloomCtl').hidden=!(S.cur&&S.cur.e.code===0x7d&&S.cur.e.name.toLowerCase()==='lblo1'&&$('mode').value==='bloom');
   if(id==='mode'&&S.img){$('fit').value=$('mode').value==='overlay'?'contain':'cover';$('scale').value=$('mode').value==='overlay'?50:100;}
   redraw();
 };
@@ -443,7 +455,7 @@ function compose(){
   const {e,orig}=S.cur,w=e.w,h=e.h;
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  const isLight=$('mode').value==='light';
+  const isLight=$('mode').value==='light',isBloom=$('mode').value==='bloom';
   if(isLight){
     const cc=+$('lc').value,ee=+$('le').value,R=+$('lr').value/100,fl=+$('lf').value/100,ell=$('lshape').value==='ell';
     const im=g.createImageData(w,h),d=im.data;
@@ -455,9 +467,9 @@ function compose(){
     }
     g.putImageData(im,0,0);
   }
-  else if($('mode').value==='overlay'&&orig&&!S.flat)g.putImageData(new ImageData(new Uint8ClampedArray(orig),w,h),0,0);
+  else if((isBloom||$('mode').value==='overlay')&&orig&&!S.flat)g.putImageData(new ImageData(new Uint8ClampedArray(orig),w,h),0,0);
   else{g.fillStyle=$('bg').value;g.fillRect(0,0,w,h);}
-  if(S.img&&!isLight){
+  if(S.img&&!isLight&&!isBloom){
     const iw=S.img.width,ih=S.img.height,fit=$('fit').value,k=$('scale').value/100;
     let dw,dh;
     if(fit==='stretch'){dw=w*k;dh=h*k;}
@@ -465,14 +477,9 @@ function compose(){
     const dx=(w-dw)/2+$('offx').value/100*w/2,dy=(h-dh)/2+$('offy').value/100*h/2;
     g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.drawImage(S.img,dx,dy,dw,dh);g.restore();
   }
-  const id=g.getImageData(0,0,w,h),a=id.data,sat=$('sat').value/100,bri=$('bri').value/100;
-  if(sat!==1||bri!==1){
-    for(let i=0;i<a.length;i+=4){
-      const l=(a[i]+a[i+1]+a[i+2])/3;
-      for(let c2=0;c2<3;c2++){a[i+c2]=Math.max(0,Math.min(255,Math.round((l+(a[i+c2]-l)*sat)*bri)));}
-    }
-  }
-  if(e.code===0x61&&orig){for(let i=3;i<a.length;i+=4)a[i]=orig[i];} /* DXT3: 원본 알파 유지 */
+  const id=g.getImageData(0,0,w,h),a=id.data,sat=$('sat').value/100,bri=$('bri').value/100,con=$('con').value/100,gam=$('gam').value/100,bloom=+$('bloomPower').value/100;
+  for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;for(let c2=0;c2<3;c2++){let v=(l+(a[i+c2]-l)*sat)*bri;v=(v-128)*con+128;v=255*Math.pow(Math.max(0,Math.min(255,v))/255,1/gam);if(isBloom)v*=bloom;a[i+c2]=Math.max(0,Math.min(255,Math.round(v)));}}
+  if((e.code===0x61||e.code===0x7d)&&orig){for(let i=3;i<a.length;i+=4)a[i]=orig[i];}
   else for(let i=3;i<a.length;i+=4)a[i]=255;
   return id;
 }
@@ -501,7 +508,7 @@ function drawSim(light){
 }
 function redraw(){
   if(!S.cur)return;
-  $('vScale').textContent=$('scale').value;$('vOx').textContent=$('offx').value;$('vOy').textContent=$('offy').value;$('vSat').textContent=$('sat').value;$('vBri').textContent=$('bri').value;
+  $('vScale').textContent=$('scale').value;$('vOx').textContent=$('offx').value;$('vOy').textContent=$('offy').value;$('vSat').textContent=$('sat').value;$('vBri').textContent=$('bri').value;$('vCon').textContent=$('con').value;$('vGam').textContent=$('gam').value;$('vBloom').textContent=$('bloomPower').value;
   const id=compose();S.cur.result=id;
   if($('mode').value==='light')drawSim(id.data);
   $('cDst').getContext('2d').putImageData(id,0,0);
