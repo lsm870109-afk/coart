@@ -70,6 +70,7 @@ if __name__=='__main__':
     for x in E:
         if x[0] not in('crowd3d__lodB.ebo','crowd3d__lodC.ebo'):continue
         u=refdec(x[1]) if x[1][:2]==b'\x10\xfb' else x[1]
+        if os.environ.get('HEAD_ONLY')=='C' and x[0].endswith('lodB.ebo'):print('lodB: 원본 그대로');continue
         if x[0].endswith('lodC.ebo') and not os.environ.get('LODC_HEAD'):u,_=edit(u,1.8,ls);u=fix_bbox(u);x[1]=refcompress(u);print('lodC: 머리 1.8·다리',ls);continue
         u,_=edit(u,1.0,ls);e,sh,t=split_model(u);ds=[]
         for k,s_ in enumerate(sh):d,sc=replace_shape(s_,V,F,hscale,fs);ds.append(d)
