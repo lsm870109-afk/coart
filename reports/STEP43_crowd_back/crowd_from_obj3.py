@@ -45,6 +45,22 @@ def load_head(obj):
             tri.append(idx[k])
         T.append(tuple(tri))
     return np.array(P),np.array(U),T
+HAIR_UV=(0.037,0.504)   # 얼굴 칸 맨 위쪽 머리카락(어두운) 부분 — 뒤통수가 얼굴 그림을 되풀이하지 않게
+BACK_D=float(os.environ.get('BACK_D','-0.15'))   # 앞쪽 방향 깊이(−1~1)가 이보다 뒤인 면은 머리카락 UV로
+def hair_back(P,U,T):
+    fm=(abs(U[:,0]-0.037)<0.012)&(abs(U[:,1]-0.58)<0.03)
+    fd=P[fm].mean(0)-P.mean(0);fd[2]=0;fd/=np.linalg.norm(fd);d=(P-P.mean(0))@fd;ext=np.abs(d).max()   # 높이 성분은 빼고 수평 앞쪽만
+    P2=list(P);U2=list(U);T2=[];cache={};nb=0
+    for a,b,c in T:
+        if ((d[a]+d[b]+d[c])/3)/ext<BACK_D:
+            tri=[]
+            for v in (a,b,c):
+                if v not in cache:cache[v]=len(P2);P2.append(P[v]);U2.append(np.array(HAIR_UV))
+                tri.append(cache[v])
+            T2.append(tuple(tri));nb+=1
+        else:T2.append((a,b,c))
+    print('뒤통수 면',nb,'/',len(T),'(전방축',fd.round(2),')')
+    return np.array(P2),np.array(U2),T2
 def orient(P,T,c):
     s=0
     for a,b,d in T:
@@ -77,6 +93,7 @@ if __name__=='__main__':
     src,obj,D,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),sys.argv[4]
     assert os.path.abspath(src)!=os.path.abspath(out)
     P3,U3,T3=load_head(obj);print('머리 점',len(P3),'면',len(T3))
+    if os.environ.get('BACK_HAIR','1')=='1':P3,U3,T3=hair_back(P3,U3,T3)
     E,tail=read_viv(open(src,'rb').read());E=[list(x) for x in E]
     for x in E:
         if x[0]!='crowd3d__lodC.ebo':continue
