@@ -83,13 +83,13 @@ $('source').onchange=async e=>{
   const map=new Map(),ignored=[];
   for(const x of pv.ents){
    const canonical=normName(x.name,pre);
-   if(canonical===x.name||!canonical.startsWith('pgym')){ignored.push(x.name);continue}
    if(map.has(canonical))throw new Error('접두사 변환 후 중복 파일명: '+canonical);
    map.set(canonical,{raw:x.raw,sourceName:x.name});
+   if(!canonical.startsWith('pgym'))ignored.push(x.name);
   }
   if(!map.has('pgymstd.ebo')||!map.has('pgymcrt.ebo'))throw new Error('기준 VIV에 경기장(std.ebo) 또는 코트(crt.ebo) 모델이 없습니다.');
   SOURCE={file:f.name,pre,pv,map,ignored};
-  $('sourceInfo').innerHTML='<span class="ok">기준 파일 확인 완료</span> · '+f.name+' · 접두사 '+pre+' · 적용 대상 파일 '+map.size+'개'+(ignored.length?' · 접두사 규칙 밖 파일 '+ignored.length+'개는 자동 복사 제외':'');
+  $('sourceInfo').innerHTML='<span class="ok">기준 파일 확인 완료</span> · '+f.name+' · 접두사 '+pre+' · 파일 '+map.size+'개'+(ignored.length?' · 공통 이름 파일 '+ignored.length+'개는 대상에 같은 이름이 있을 때 교체':'');
  }catch(err){$('sourceInfo').innerHTML='<span class="bad">'+err.message+'</span>'}
  refresh();
 };
@@ -140,7 +140,7 @@ $('build').onclick=()=>{
    const blob=new Blob([data],{type:'application/octet-stream'}),url=URL.createObjectURL(blob);URLS.push(url);
    const filename=t.pre+'_unified.viv';okCount++;
    box.innerHTML='<b>'+t.file+'</b> <span class="ok">· 검증 통과</span><p class="m">교체 '+replaced.length+'개 · 신규 추가 '+added.length+'개 · 대상 원본 유지 '+kept.length+'개 · 결과 '+out.length+'개 항목 / '+data.length.toLocaleString()+' B</p><a href="'+url+'" download="'+filename+'">'+filename+' 다운로드</a>'+
-    (SOURCE.ignored.length?'<p class="m">기준 VIV의 접두사 규칙 밖 파일 '+SOURCE.ignored.length+'개는 적용하지 않았습니다: '+SOURCE.ignored.slice(0,12).join(', ')+(SOURCE.ignored.length>12?' …':'')+'</p>':'')+
+    (SOURCE.ignored.length?'<p class="m">기준 VIV의 접두사 없는 공통 이름 파일 '+SOURCE.ignored.length+'개는 대상에 같은 이름이 있는 경우에만 교체합니다: '+SOURCE.ignored.slice(0,12).join(', ')+(SOURCE.ignored.length>12?' …':'')+'</p>':'')+
     (added.length?'<details><summary class="m">새로 추가된 파일 '+added.length+'개</summary><p class="m">'+added.join(', ')+'</p></details>':'');
   }catch(err){failCount++;box.innerHTML='<b>'+t.file+'</b><p class="bad">실패: '+err.message+'</p>'}
  }
