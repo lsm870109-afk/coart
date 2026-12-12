@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NBA06 경기장 전체 일괄 적용 도구</title>
+<style>
+:root{--bg:#f4f4f1;--fg:#1c1c1a;--mut:#65655f;--card:#fff;--bd:#d6d6cf;--ac:#2f5d8a;--warn:#a1521a;--ok:#2b7a45;--bad:#b3261e;--chk:#e9e9e4}
+@media(prefers-color-scheme:dark){:root{--bg:#161719;--fg:#e8e8e4;--mut:#9a9a93;--card:#202225;--bd:#3a3c40;--ac:#7fb0e0;--warn:#e0a060;--ok:#6cc58a;--bad:#f08a82;--chk:#2a2c2f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:0 0 8px}.sub,.m{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:0 0 14px}
+.warn{border-left:4px solid var(--warn);padding:8px 10px;background:var(--chk);border-radius:6px;font-size:13px}
+button,input{font:inherit}button{background:var(--ac);color:#fff;border:0;border-radius:7px;padding:8px 13px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top}
+a{color:var(--ac);overflow-wrap:anywhere}.result{padding:10px 0;border-bottom:1px solid var(--bd)}.result:last-child{border:0}
+</style></head><body><main>
+<h1>NBA06 경기장 전체 일괄 적용 도구</h1>
+<p class="sub">기존 NBA06 코트 조합 도구의 VIV 읽기·쓰기·접두사 변환·검증 코드를 재사용한 별도 도구입니다.</p>
+<div class="warn">완성된 기준 경기장 VIV 하나를 여러 대상 경기장에 적용합니다. 경기장·코트·백보드·조명·관중 등 기준 VIV 안에 들어 있는 접두사 인식 파일을 한꺼번에 교체합니다. 원본 파일은 수정하지 않고 새 VIV만 생성합니다. 실제 게임 적용 전에는 반드시 별도 백업본으로 테스트하세요.</div>
+<div class="card"><h2>1. 완성된 기준 경기장</h2>
+<div class="row"><input type="file" id="source" accept=".viv"><span class="m" id="sourceInfo">기준으로 사용할 완성된 경기장 VIV를 선택하세요.</span></div></div>
+<div class="card"><h2>2. 적용할 경기장 원본들</h2>
+<div class="row"><input type="file" id="targets" multiple accept=".viv"><span class="m" id="targetInfo">여러 경기장 VIV를 한 번에 선택할 수 있습니다.</span></div>
+<label class="m"><input type="checkbox" id="keepScript" checked> 대상 경기장의 scriptorInfo.o(후보 벤치·터널 위치)는 원본 유지</label>
+</div>
+<div class="card"><h2>3. 일괄 생성</h2>
+<p class="m">각 대상 VIV의 파일 이름 접두사를 자동 감지합니다. 기준 경기장의 파일은 대상 접두사로 바꿔 넣고, 대상에만 있는 파일은 유지합니다. 기준에만 있는 경기장 파일은 새로 추가합니다.</p>
+<div class="row"><button id="build" disabled>전체 대상 VIV 생성 및 검증</button><span id="status" class="m"></span></div>
+<div id="results"></div></div>
+<script>
+const u32be=(d,o)=>((d[o]<<24)|(d[o+1]<<16)|(d[o+2]<<8)|d[o+3])>>>0;
+const u32le=(d,o)=>(d[o]|(d[o+1]<<8)|(d[o+2]<<16)|(d[o+3]<<24))>>>0;
+const ascii=(d,a,b)=>String.fromCharCode(...d.subarray(a,b));
+
+const u16be=(d,o)=>(d[o]<<8)|d[o+1];
+
+function fnv(d){let h=0x811c9dc5;for(let i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+
+function parseViv(d){
+  if(ascii(d,0,4)!=='BIGF')throw new Error('BIGF(viv) 파일이 아닙니다');
+  const n=u32be(d,8),hs=u32be(d,12);let p=16;const ents=[];
+  for(let i=0;i<n;i++){const off=u32be(d,p),sz=u32be(d,p+4);let z=p+8;while(d[z]!==0)z++;
+    if(off+sz>d.length)throw new Error('항목 범위 오류');
+    ents.push({name:ascii(d,p+8,z),raw:d.slice(off,off+sz)});p=z+1}
+  return{ents,tail:d.slice(p,hs),be:u32le(d,4)!==d.length&&u32be(d,4)===d.length};
+}
+
+function detectPrefix(ents){const nm=new Set(ents.map(x=>x.name));const c=ents.map(x=>x.name).filter(n=>/std\.ebo$/.test(n)&&!n.includes('_')).map(n=>n.slice(0,-7));
+  return c.find(q=>nm.has(q+'crt.ebo'))||c[0]||null}
+
+function normName(n,pre){if(!pre)return n;const r=n.slice(pre.length);return n.startsWith(pre)&&/^(std|crt|bbd|_|dorna)/.test(r)?'pgym'+r:n}
+
+function buildViv(ents,tail,al,be){
+  tail=tail||Uint8Array.of(0x4c,0x32,0x33,0x34,0,0,0,1);al=al||128;
+  let dirend=16;for(const e of ents)dirend+=8+e.name.length+1;
+  const hs=dirend+tail.length;let pos=Math.ceil(hs/al)*al;const offs=[];
+  for(const e of ents){offs.push(pos);pos=Math.ceil((pos+e.raw.length)/al)*al}
+  const total=offs[offs.length-1]+ents[ents.length-1].raw.length;
+  const out=new Uint8Array(total),dv=new DataView(out.buffer);
+  out.set([0x42,0x49,0x47,0x46]);dv.setUint32(4,total,!be);dv.setUint32(8,ents.length);dv.setUint32(12,hs);
+  let p=16;ents.forEach((e,i)=>{dv.setUint32(p,offs[i]);dv.setUint32(p+4,e.raw.length);for(let k=0;k<e.name.length;k++)out[p+8+k]=e.name.charCodeAt(k);p+=8+e.name.length;out[p++]=0});
+  out.set(tail,p);ents.forEach((e,i)=>out.set(e.raw,offs[i]));return out;
+}
+
+const $=id=>document.getElementById(id);
+let SOURCE=null,TARGETS=[],URLS=[];
+function alignmentOf(d,pv){
+ let al=0;
+ for(const a of [128,64,32,16,8,4,1]){
+  try{const b=buildViv(pv.ents,pv.tail,a,pv.be);if(b.length===d.length&&b.every((v,k)=>v===d[k])){al=a;break}}catch(_){}
+ }
+ return al||16;
+}
+function targetName(canonical,pre){
+ return canonical.startsWith('pgym')&&/^(std|crt|bbd|_|dorna)/.test(canonical.slice(4))
+  ?pre+canonical.slice(4):canonical;
+}
+$('source').onchange=async e=>{
+ SOURCE=null;$('sourceInfo').textContent='';
+ const f=e.target.files[0];if(!f){refresh();return}
+ try{
+  const bytes=new Uint8Array(await f.arrayBuffer()),pv=parseViv(bytes),pre=detectPrefix(pv.ents);
+  if(!pre)throw new Error('기준 경기장의 접두사를 감지하지 못했습니다. std.ebo와 crt.ebo 파일이 있는지 확인하세요.');
+  const map=new Map(),ignored=[];
+  for(const x of pv.ents){
+   const canonical=normName(x.name,pre);
+   if(canonical===x.name||!canonical.startsWith('pgym')){ignored.push(x.name);continue}
+   if(map.has(canonical))throw new Error('접두사 변환 후 중복 파일명: '+canonical);
+   map.set(canonical,{raw:x.raw,sourceName:x.name});
+  }
+  if(!map.has('pgymstd.ebo')||!map.has('pgymcrt.ebo'))throw new Error('기준 VIV에 경기장(std.ebo) 또는 코트(crt.ebo) 모델이 없습니다.');
+  SOURCE={file:f.name,pre,pv,map,ignored};
+  $('sourceInfo').innerHTML='<span class="ok">기준 파일 확인 완료</span> · '+f.name+' · 접두사 '+pre+' · 적용 대상 파일 '+map.size+'개'+(ignored.length?' · 접두사 규칙 밖 파일 '+ignored.length+'개는 자동 복사 제외':'');
+ }catch(err){$('sourceInfo').innerHTML='<span class="bad">'+err.message+'</span>'}
+ refresh();
+};
+$('targets').onchange=async e=>{
+ TARGETS=[];$('targetInfo').textContent='';
+ for(const f of e.target.files){
+  try{
+   const d=new Uint8Array(await f.arrayBuffer()),pv=parseViv(d),pre=detectPrefix(pv.ents);
+   if(!pre)throw new Error('경기장 접두사 감지 실패');
+   TARGETS.push({file:f.name,bytes:d,pv,pre,al:alignmentOf(d,pv)});
+  }catch(err){TARGETS.push({file:f.name,error:err.message})}
+ }
+ const good=TARGETS.filter(x=>!x.error).length;
+ $('targetInfo').textContent=TARGETS.length+'개 선택 · 정상 인식 '+good+'개'+(good<TARGETS.length?' · 인식 실패 '+(TARGETS.length-good)+'개':'');
+ refresh();
+};
+function refresh(){$('build').disabled=!(SOURCE&&TARGETS.some(x=>!x.error));}
+$('build').onclick=()=>{
+ for(const u of URLS)URL.revokeObjectURL(u);URLS=[];
+ $('results').innerHTML='';$('status').textContent='처리 중…';
+ let okCount=0,failCount=0;
+ for(const t of TARGETS){
+  const box=document.createElement('div');box.className='result';$('results').appendChild(box);
+  if(t.error){failCount++;box.innerHTML='<b>'+t.file+'</b><p class="bad">건너뜀: '+t.error+'</p>';continue}
+  try{
+   const targetCanonical=new Set(),out=[],replaced=[],kept=[],added=[];
+   const srcMap=SOURCE.map;
+   const keepScript=$('keepScript').checked;
+   for(const ent of t.pv.ents){
+    const canonical=normName(ent.name,t.pre);targetCanonical.add(canonical);
+    const isScript=keepScript&&/std_scriptorInfo\.o$/.test(ent.name);
+    if(!isScript&&srcMap.has(canonical)){
+     const s=srcMap.get(canonical);out.push({name:ent.name,raw:s.raw});replaced.push(ent.name);
+    }else{out.push({name:ent.name,raw:ent.raw});kept.push(ent.name)}
+   }
+   for(const [canonical,s] of srcMap){
+    if(targetCanonical.has(canonical))continue;
+    if(keepScript&&/std_scriptorInfo\.o$/.test(s.sourceName))continue;
+    const name=targetName(canonical,t.pre);
+    if(out.some(x=>x.name===name))throw new Error('새 파일 추가 중 이름 충돌: '+name);
+    out.push({name,raw:s.raw});added.push(name);
+   }
+   if(!out.length)throw new Error('출력할 파일이 없습니다.');
+   const data=buildViv(out,t.pv.tail,t.al,t.pv.be),check=parseViv(data);
+   let valid=check.ents.length===out.length;
+   if(valid)for(let i=0;i<out.length;i++)if(check.ents[i].name!==out[i].name||fnv(check.ents[i].raw)!==fnv(out[i].raw)){valid=false;break}
+   if(!valid)throw new Error('VIV 재읽기 검증 실패');
+   const blob=new Blob([data],{type:'application/octet-stream'}),url=URL.createObjectURL(blob);URLS.push(url);
+   const filename=t.pre+'_unified.viv';okCount++;
+   box.innerHTML='<b>'+t.file+'</b> <span class="ok">· 검증 통과</span><p class="m">교체 '+replaced.length+'개 · 신규 추가 '+added.length+'개 · 대상 원본 유지 '+kept.length+'개 · 결과 '+out.length+'개 항목 / '+data.length.toLocaleString()+' B</p><a href="'+url+'" download="'+filename+'">'+filename+' 다운로드</a>'+
+    (SOURCE.ignored.length?'<p class="m">기준 VIV의 접두사 규칙 밖 파일 '+SOURCE.ignored.length+'개는 적용하지 않았습니다: '+SOURCE.ignored.slice(0,12).join(', ')+(SOURCE.ignored.length>12?' …':'')+'</p>':'')+
+    (added.length?'<details><summary class="m">새로 추가된 파일 '+added.length+'개</summary><p class="m">'+added.join(', ')+'</p></details>':'');
+  }catch(err){failCount++;box.innerHTML='<b>'+t.file+'</b><p class="bad">실패: '+err.message+'</p>'}
+ }
+ $('status').innerHTML='<span class="'+(failCount?'bad':'ok')+'">완료 · 성공 '+okCount+'개 / 실패 '+failCount+'개</span>';
+};
+</script></main></body></html>
